@@ -47,7 +47,18 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
     limiter.init_app(app)
 
     from backend.app.routes.auth import auth_bp  # noqa: E402
+    from backend.app.routes.rbac import rbac_bp  # noqa: E402
+
     app.register_blueprint(auth_bp)
+    app.register_blueprint(rbac_bp)
+
+    @app.cli.command("seed-rbac")
+    def seed_rbac_command():
+        """Populate default WareSoft RBAC roles and permissions."""
+        from backend.app.services.rbac_service import seed_rbac
+
+        summary = seed_rbac(commit=True)
+        print(f"RBAC seeded: {summary}")
 
     register_error_handlers(app)
 
