@@ -6,6 +6,7 @@ from backend.app.extensions import db
 from backend.app.models.auth import User
 from backend.app.models.clients import Client
 from backend.app.models.delivery import Milestone, Project, Sprint, Task, TaskAssignment
+from backend.app.models.finance_alerts import Notification
 from backend.app.services.client_service import is_client_scoped_only
 from backend.app.services.project_service import resolve_project_or_404, sync_sprint_points
 from backend.app.utils.security import record_audit_log
@@ -246,3 +247,68 @@ def delete_task(ident: int | str, actor: User) -> str:
     record_audit_log("task.deleted", "task", task_id, actor_id=actor.id, details={"code": code})
     db.session.commit()
     return code
+
+
+def list_task_assignments(ident: int | str, actor: User) -> list[dict]:
+    task = resolve_task_or_404(ident, actor=actor)
+    rows = TaskAssignment.query.filter_by(task_id=task.id).order_by(TaskAssignment.id.asc()).all()
+    results = []
+    for row in rows:
+        item = row.to_dict()
+        user = db.session.get(User, row.user_id)
+        if user is not None:
+            item["assignee_name"] = user.full_name
+            item["assignee_email"] = user.email
+            item["avatar_initials"] = user.avatar_initials
+        results.append(item)
+    return results
+
+
+def assign_task_user(ident: int | str, user_id: int, actor: User) -> TaskAssignment:
+    task = resolve_task_or_404(ident, actor=None)
+    user = User.query.filter_by(id=int(user_id), is_active=True).first()
+    if user is None:
+        raise ValidationError("Target active user not found", status=404)
+
+    existing = TaskAssignment.query.filter_by(task_id=task.id, user_id=user.id).first()
+    if existing is not None:
+        raise ValidationError(f"User {user.email} is already assigned to {task.code}", status=409)
+
+    assignment = TaskAssignment(task_id=task.id, user_id=user.id, assigned_by=actor.id)
+    db.session.add(assignment)
+    db.session.flush()
+
+    db.session.add(
+        Notification(
+            user_id=user.id,
+            category="task_assignment",
+            title=f"Assigned {task.code}: {task.title}",
+            message=f"{actor.full_name} assigned task {task.code} to you.",
+            link_url=f"/projects/{task.project_id}/kanban",
+        )
+    )
+    record_audit_log(
+        "task.assigned",
+        "task",
+        task.id,
+        actor_id=actor.id,
+        details={"task_code": task.code, "assignee_id": user.id},
+    )
+    db.session.commit()
+    return assignment
+
+
+def unassign_task_user(ident: int | str, user_id: int, actor: User) -> None:
+    task = resolve_task_or_404(ident, actor=None)
+    assignment = TaskAssignment.query.filter_by(task_id=task.id, user_id=int(user_id)).first()
+    if assignment is None:
+        raise ValidationError("Task assignment not found", status=404)
+    db.session.delete(assignment)
+    record_audit_log(
+        "task.unassigned",
+        "task",
+        task.id,
+        actor_id=actor.id,
+        details={"task_code": task.code, "assignee_id": int(user_id)},
+    )
+    db.session.commit()

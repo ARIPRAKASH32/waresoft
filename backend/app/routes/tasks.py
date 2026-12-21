@@ -4,11 +4,14 @@ from flask import Blueprint, g, request
 
 from backend.app.services.task_service import (
     _serialize_kanban_task,
+    assign_task_user,
     create_task,
     delete_task,
     get_kanban_columns,
+    list_task_assignments,
     list_tasks,
     resolve_task_or_404,
+    unassign_task_user,
     update_task,
 )
 from backend.app.utils.decorators import require_permissions
@@ -96,5 +99,37 @@ def api_delete_task(ident: str):
     try:
         code = delete_task(ident, g.current_user)
         return ok({"deleted_code": code}, message=f"Task {code} deleted.")
+    except ValidationError as exc:
+        return _task_err(exc)
+
+
+@tasks_bp.get("/api/v1/tasks/<string:ident>/assignments")
+@require_permissions("tasks:read")
+def api_list_task_assignments(ident: str):
+    try:
+        items = list_task_assignments(ident, g.current_user)
+        return ok({"assignments": items}, meta={"total": len(items)})
+    except ValidationError as exc:
+        return _task_err(exc)
+
+
+@tasks_bp.post("/api/v1/tasks/<string:ident>/assignments")
+@require_permissions("tasks:assign")
+def api_assign_task(ident: str):
+    try:
+        data = get_json_body()
+        require_fields(data, ["user_id"])
+        assignment = assign_task_user(ident, int(data["user_id"]), g.current_user)
+        return ok({"assignment": assignment.to_dict()}, message="Task assignee added.", status=201)
+    except ValidationError as exc:
+        return _task_err(exc)
+
+
+@tasks_bp.delete("/api/v1/tasks/<string:ident>/assignments/<int:user_id>")
+@require_permissions("tasks:assign")
+def api_unassign_task(ident: str, user_id: int):
+    try:
+        unassign_task_user(ident, user_id, g.current_user)
+        return ok({"unassigned_user_id": user_id}, message="Task assignee removed.")
     except ValidationError as exc:
         return _task_err(exc)
