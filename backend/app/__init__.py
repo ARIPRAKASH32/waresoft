@@ -46,6 +46,9 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
     migrate.init_app(app, db, directory=os.path.join(BACKEND_DIR, "migrations"))
     limiter.init_app(app)
 
+    from backend.app.routes.auth import auth_bp  # noqa: E402
+    app.register_blueprint(auth_bp)
+
     register_error_handlers(app)
 
     @app.get("/api/v1/health")
