@@ -57,6 +57,7 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
     from backend.app.routes.requirements import requirements_bp  # noqa: E402
     from backend.app.routes.sprints import sprints_bp  # noqa: E402
     from backend.app.routes.tasks import tasks_bp  # noqa: E402
+    from backend.app.routes.teams import teams_bp  # noqa: E402
     from backend.app.routes.users import users_bp  # noqa: E402
 
     app.register_blueprint(auth_bp)
@@ -71,6 +72,7 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
     app.register_blueprint(milestones_bp)
     app.register_blueprint(sprints_bp)
     app.register_blueprint(tasks_bp)
+    app.register_blueprint(teams_bp)
 
     @app.cli.command("seed-rbac")
     def seed_rbac_command():
