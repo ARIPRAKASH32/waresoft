@@ -51,6 +51,7 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
     from backend.app.routes.deployments import deployments_bp  # noqa: E402
     from backend.app.routes.documents import documents_bp  # noqa: E402
     from backend.app.routes.github import github_bp  # noqa: E402
+    from backend.app.routes.maintenance import maintenance_bp  # noqa: E402
     from backend.app.routes.milestones import milestones_bp  # noqa: E402
     from backend.app.routes.projects import projects_bp  # noqa: E402
     from backend.app.routes.proposals import proposals_bp  # noqa: E402
@@ -81,6 +82,7 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
     app.register_blueprint(repositories_bp)
     app.register_blueprint(qa_bp)
     app.register_blueprint(deployments_bp)
+    app.register_blueprint(maintenance_bp)
 
     @app.cli.command("seed-rbac")
     def seed_rbac_command():
