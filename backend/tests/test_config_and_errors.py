@@ -14,7 +14,7 @@ def test_config_profiles_and_overrides():
     assert test_app.config["DEBUG"] is False
     assert test_app.config["CUSTOM_FLAG"] == "yes"
 
-    prod_app = create_app("production")
+    prod_app = create_app("production", {"SECRET_KEY": "prod-strong-secret-key-0000000001"})
     assert prod_app.config["DEBUG"] is False
     assert prod_app.config["ENV_NAME"] == "production"
     assert prod_app.config["SESSION_COOKIE_SECURE"] is True

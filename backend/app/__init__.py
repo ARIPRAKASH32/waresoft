@@ -5,7 +5,7 @@ import os
 
 from flask import Flask
 
-from backend.app.config import get_config
+from backend.app.config import get_config, validate_runtime_env
 from backend.app.utils.responses import ok, register_error_handlers
 
 
@@ -35,6 +35,8 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
     if overrides:
         app.config.update(overrides)
 
+    validate_runtime_env(app)
+    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
     _configure_logging(app)
     register_error_handlers(app)
 
