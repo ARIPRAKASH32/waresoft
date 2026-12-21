@@ -12,7 +12,7 @@ from backend.app.services.auth_service import (
     register_user,
 )
 from backend.app.utils.responses import err, ok
-from backend.app.utils.security import decode_access_token
+from backend.app.utils.security import decode_access_token, get_or_create_csrf_token
 from backend.app.utils.validation import ValidationError, get_json_body, require_fields
 
 auth_bp = Blueprint("auth_api", __name__)
@@ -58,9 +58,8 @@ def api_register():
 
 
 @auth_bp.post("/api/v1/auth/login")
-@auth_bp.post("/api/auth/login")
 @limiter.limit("20 per minute")
-def api_login():
+def api_v1_login():
     try:
         data = get_json_body()
         require_fields(data, ["email", "password"])
@@ -74,6 +73,42 @@ def api_login():
     except ValidationError as exc:
         code = "UNAUTHORIZED" if exc.status == 401 else "FORBIDDEN" if exc.status == 403 else "BAD_REQUEST"
         return err(code, exc.message, exc.status, exc.details)
+
+
+@auth_bp.post("/api/auth/login")
+@limiter.limit("20 per minute")
+def api_legacy_login():
+    try:
+        data = get_json_body()
+        email = (data.get("email") or "").strip()
+        password = data.get("password")
+        if password is not None or not current_app.config.get("ALLOW_LEGACY_DEMO_LOGIN", False):
+            require_fields(data, ["email", "password"])
+            user, token = authenticate_user(data["email"], data["password"])
+            return ok(
+                {"user": user.to_dict(), "token": token},
+                message="Authentication successful.",
+                redirect="/projects",
+                status=200,
+            )
+        if not email:
+            return err("BAD_REQUEST", "Invalid credentials provided", 400)
+        session["user"] = {
+            "name": email.split("@")[0].capitalize(),
+            "email": email,
+            "role": "Engineering Lead",
+            "avatar": email[0:2].upper(),
+            "active_project": "WareSoft Core",
+        }
+        return ok({"email": email}, redirect="/projects", status=200)
+    except ValidationError as exc:
+        code = "UNAUTHORIZED" if exc.status == 401 else "FORBIDDEN" if exc.status == 403 else "BAD_REQUEST"
+        return err(code, exc.message, exc.status, exc.details)
+
+
+@auth_bp.get("/api/v1/auth/csrf-token")
+def api_csrf_token():
+    return ok({"csrf_token": get_or_create_csrf_token()})
 
 
 @auth_bp.post("/api/v1/auth/logout")
