@@ -47,12 +47,14 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
     limiter.init_app(app)
 
     from backend.app.routes.auth import auth_bp  # noqa: E402
+    from backend.app.routes.clients import clients_bp  # noqa: E402
     from backend.app.routes.rbac import rbac_bp  # noqa: E402
     from backend.app.routes.users import users_bp  # noqa: E402
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(rbac_bp)
     app.register_blueprint(users_bp)
+    app.register_blueprint(clients_bp)
 
     @app.cli.command("seed-rbac")
     def seed_rbac_command():
