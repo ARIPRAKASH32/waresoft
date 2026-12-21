@@ -1,9 +1,11 @@
 """Password hashing, JWT session tokens, reset tokens, and audit log helpers."""
 
 from datetime import datetime, timedelta, timezone
+import hmac
 import json
+import secrets
 
-from flask import current_app, has_request_context, request
+from flask import current_app, has_request_context, request, session
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 import jwt
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -100,3 +102,20 @@ def record_audit_log(
     if commit:
         db.session.commit()
     return entry
+
+
+def get_or_create_csrf_token() -> str:
+    """Return the active session CSRF token, generating one cryptographically if absent."""
+    token = session.get("csrf_token")
+    if not token:
+        token = secrets.token_urlsafe(32)
+        session["csrf_token"] = token
+    return token
+
+
+def verify_csrf_token(supplied_token: str | None) -> bool:
+    """Constant-time verification of submitted CSRF token against session state."""
+    expected = session.get("csrf_token")
+    if not expected or not supplied_token:
+        return False
+    return hmac.compare_digest(str(expected), str(supplied_token).strip())

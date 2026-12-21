@@ -1,14 +1,27 @@
-"""Application factory for the WareSoft / DevNexus backend."""
+"""Application factory, security middleware, and blueprint registry for WareSoft."""
 
 import logging
 import os
+from urllib.parse import urlparse
 
-from flask import Flask
+from flask import Flask, request, session
 from sqlalchemy import text
 
 from backend.app.config import BACKEND_DIR, get_config, validate_runtime_env
 from backend.app.extensions import db, limiter, migrate
-from backend.app.utils.responses import ok, register_error_handlers
+from backend.app.utils.responses import err, ok, register_error_handlers
+from backend.app.utils.security import verify_csrf_token
+
+STATE_CHANGING_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+CSRF_EXEMPT_PATHS = {
+    "/api/v1/auth/login",
+    "/api/v1/auth/register",
+    "/api/v1/auth/forgot-password",
+    "/api/v1/auth/reset-password",
+    "/api/v1/github/webhook",
+    "/api/auth/login",
+    "/api/auth/logout",
+}
 
 
 def _configure_logging(app: Flask) -> None:
@@ -20,6 +33,62 @@ def _configure_logging(app: Flask) -> None:
         )
         app.logger.addHandler(handler)
     app.logger.setLevel(level)
+
+
+def _register_security_hooks(app: Flask) -> None:
+    """Attach HTTP security headers, allowlisted CORS, and CSRF guards."""
+
+    @app.before_request
+    def enforce_csrf_and_origin():
+        if request.method not in STATE_CHANGING_METHODS:
+            return None
+
+        # Validate explicit cross-origin requests against CORS_ALLOWED_ORIGINS.
+        origin = request.headers.get("Origin")
+        if origin and origin != "null":
+            allowed = set(app.config.get("CORS_ALLOWED_ORIGINS", []))
+            host_origin = f"{request.scheme}://{request.host}"
+            if origin not in allowed and origin != host_origin:
+                return err("FORBIDDEN", "Cross-origin state-changing request rejected", 403)
+        elif request.headers.get("Referer") and session.get("user_id"):
+            ref_parsed = urlparse(request.headers["Referer"])
+            ref_origin = f"{ref_parsed.scheme}://{ref_parsed.netloc}"
+            allowed = set(app.config.get("CORS_ALLOWED_ORIGINS", []))
+            host_origin = f"{request.scheme}://{request.host}"
+            if ref_origin not in allowed and ref_origin != host_origin:
+                return err("FORBIDDEN", "Cross-origin referer rejected", 403)
+
+        # Enforce CSRF token for cookie-session state mutations when enabled (and not Bearer JWT).
+        auth_header = request.headers.get("Authorization", "")
+        using_bearer = auth_header.startswith("Bearer ")
+        if (
+            session.get("user_id")
+            and not using_bearer
+            and request.path not in CSRF_EXEMPT_PATHS
+            and app.config.get("ENFORCE_CSRF_TOKEN", not app.config.get("TESTING", False))
+        ):
+            token = request.headers.get("X-CSRF-Token")
+            if not verify_csrf_token(token):
+                return err("FORBIDDEN", "Missing or invalid X-CSRF-Token header", 403)
+        return None
+
+    @app.after_request
+    def apply_security_headers(response):
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
+        if request.path.startswith("/api/"):
+            response.headers.setdefault("Cache-Control", "no-store")
+
+        origin = request.headers.get("Origin")
+        if origin and origin in set(app.config.get("CORS_ALLOWED_ORIGINS", [])):
+            response.headers["Access-Control-Allow-Origin"] = origin
+            response.headers["Access-Control-Allow-Credentials"] = "true"
+            response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization, X-CSRF-Token"
+            response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
+            response.headers["Vary"] = "Origin"
+        return response
 
 
 def create_app(config_name: str | None = None, overrides: dict | None = None) -> Flask:
@@ -68,6 +137,7 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
     from backend.app.routes.tasks import tasks_bp  # noqa: E402
     from backend.app.routes.teams import teams_bp  # noqa: E402
     from backend.app.routes.users import users_bp  # noqa: E402
+    from backend.app.routes.web import web_bp  # noqa: E402
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(rbac_bp)
@@ -91,6 +161,7 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
     app.register_blueprint(billing_bp)
     app.register_blueprint(notifications_bp)
     app.register_blueprint(analytics_bp)
+    app.register_blueprint(web_bp)
 
     @app.cli.command("seed-rbac")
     def seed_rbac_command():
@@ -100,6 +171,7 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
         summary = seed_rbac(commit=True)
         print(f"RBAC seeded: {summary}")
 
+    _register_security_hooks(app)
     register_error_handlers(app)
 
     @app.get("/api/v1/health")
