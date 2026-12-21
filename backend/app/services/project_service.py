@@ -8,7 +8,7 @@ from backend.app.extensions import db
 from backend.app.models.auth import User
 from backend.app.models.clients import Client
 from backend.app.models.commercial import Proposal
-from backend.app.models.delivery import Project, ProjectMember, Team
+from backend.app.models.delivery import Milestone, Project, ProjectMember, Team
 from backend.app.services.client_service import is_client_scoped_only
 from backend.app.utils.security import record_audit_log
 from backend.app.utils.validation import ValidationError, clean_str, normalize_enum, paginate_query
@@ -249,3 +249,121 @@ def remove_project_member(ident: int | str, user_id: int, actor: User) -> None:
         details={"member_user_id": user_id},
     )
     db.session.commit()
+
+
+MILESTONE_STATUSES = {"planned", "in_progress", "completed", "delayed"}
+
+
+def _sync_project_progress_from_milestones(project: Project) -> int:
+    """Recalculate parent Project.progress_pct from its milestones."""
+    milestones = Milestone.query.filter_by(project_id=project.id).all()
+    if not milestones:
+        project.progress_pct = 0
+        return 0
+    avg = round(sum(m.progress_pct for m in milestones) / len(milestones))
+    project.progress_pct = max(0, min(100, avg))
+    return project.progress_pct
+
+
+def list_milestones(ident: int | str, actor: User) -> list[dict]:
+    proj = resolve_project_or_404(ident, actor=actor)
+    rows = Milestone.query.filter_by(project_id=proj.id).order_by(Milestone.due_date.asc(), Milestone.id.asc()).all()
+    return [m.to_dict() for m in rows]
+
+
+def create_milestone(ident: int | str, data: dict, actor: User) -> tuple[Milestone, int]:
+    proj = resolve_project_or_404(ident, actor=None)
+    title = clean_str(data.get("title"), 180)
+    if not title:
+        raise ValidationError("Milestone title is required", status=422)
+
+    due_date = _parse_iso_date(data.get("due_date"), "due_date")
+    amount_cents = int(data.get("amount_cents", 0))
+    if amount_cents < 0:
+        raise ValidationError("amount_cents cannot be negative", status=422)
+
+    status = normalize_enum(data.get("status"), MILESTONE_STATUSES, "status", default="planned")
+    progress = int(data.get("progress_pct", 100 if status == "completed" else 0))
+    if progress < 0 or progress > 100:
+        raise ValidationError("progress_pct must be between 0 and 100", status=422)
+
+    milestone = Milestone(
+        project_id=proj.id,
+        title=title,
+        description=str(data.get("description") or "").strip(),
+        due_date=due_date,
+        amount_cents=amount_cents,
+        progress_pct=100 if status == "completed" else progress,
+        status=status,
+    )
+    db.session.add(milestone)
+    db.session.flush()
+    project_progress = _sync_project_progress_from_milestones(proj)
+    record_audit_log(
+        "milestone.created",
+        "milestone",
+        milestone.id,
+        actor_id=actor.id,
+        details={"project_id": proj.id, "title": title},
+    )
+    db.session.commit()
+    return milestone, project_progress
+
+
+def update_milestone(milestone_id: int, data: dict, actor: User, *, force_complete: bool = False) -> tuple[Milestone, int]:
+    milestone = db.session.get(Milestone, milestone_id)
+    if milestone is None:
+        raise ValidationError("Milestone not found", status=404)
+    proj = resolve_project_or_404(milestone.project_id, actor=None)
+
+    if force_complete:
+        milestone.status = "completed"
+        milestone.progress_pct = 100
+    else:
+        if "title" in data:
+            title = clean_str(data.get("title"), 180)
+            if not title:
+                raise ValidationError("title cannot be empty", status=422)
+            milestone.title = title
+        if "description" in data:
+            milestone.description = str(data.get("description") or "").strip()
+        if "due_date" in data:
+            milestone.due_date = _parse_iso_date(data["due_date"], "due_date")
+        if "amount_cents" in data:
+            amt = int(data["amount_cents"])
+            if amt < 0:
+                raise ValidationError("amount_cents cannot be negative", status=422)
+            milestone.amount_cents = amt
+        if "status" in data:
+            milestone.status = normalize_enum(data.get("status"), MILESTONE_STATUSES, "status", default=milestone.status)
+        if "progress_pct" in data:
+            pct = int(data["progress_pct"])
+            if pct < 0 or pct > 100:
+                raise ValidationError("progress_pct must be between 0 and 100", status=422)
+            milestone.progress_pct = pct
+        if milestone.status == "completed":
+            milestone.progress_pct = 100
+
+    project_progress = _sync_project_progress_from_milestones(proj)
+    record_audit_log(
+        "milestone.completed" if milestone.status == "completed" else "milestone.updated",
+        "milestone",
+        milestone.id,
+        actor_id=actor.id,
+        details={"project_progress_pct": project_progress},
+    )
+    db.session.commit()
+    return milestone, project_progress
+
+
+def delete_milestone(milestone_id: int, actor: User) -> int:
+    milestone = db.session.get(Milestone, milestone_id)
+    if milestone is None:
+        raise ValidationError("Milestone not found", status=404)
+    proj = resolve_project_or_404(milestone.project_id, actor=None)
+    db.session.delete(milestone)
+    db.session.flush()
+    project_progress = _sync_project_progress_from_milestones(proj)
+    record_audit_log("milestone.deleted", "milestone", milestone_id, actor_id=actor.id)
+    db.session.commit()
+    return project_progress
