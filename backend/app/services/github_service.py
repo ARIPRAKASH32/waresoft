@@ -13,7 +13,7 @@ from backend.app.models.delivery import Project, Task
 from backend.app.models.engineering import Commit, PullRequest, Repository
 from backend.app.services.project_service import resolve_project_or_404
 from backend.app.utils.security import record_audit_log
-from backend.app.utils.validation import ValidationError, clean_str
+from backend.app.utils.validation import ValidationError, clean_str, normalize_enum, paginate_query
 
 TASK_CODE_PATTERN = re.compile(r"\b(T-\d+)\b", re.IGNORECASE)
 
@@ -170,3 +170,161 @@ def process_github_webhook(event_type: str, payload: dict, raw_body: bytes, sign
     record_audit_log("github.webhook_processed", "repository", repo.id, details=summary)
     db.session.commit()
     return summary
+
+
+PR_STATUSES = {"open", "merged", "closed"}
+
+
+def get_repository_or_404(repo_id: int) -> Repository:
+    repo = db.session.get(Repository, repo_id)
+    if repo is None:
+        raise ValidationError("Repository not found", status=404)
+    return repo
+
+
+def list_repositories(
+    *,
+    project_id: int | None = None,
+    search: str = "",
+    page: int = 1,
+    per_page: int = 20,
+) -> tuple[list[dict], dict]:
+    query = Repository.query
+    if project_id is not None:
+        query = query.filter(Repository.project_id == project_id)
+    if search:
+        query = query.filter(Repository.owner_repo.ilike(f"%{search.strip()}%"))
+    query = query.order_by(Repository.id.desc())
+    return paginate_query(query, page, per_page, lambda r: r.to_dict())
+
+
+def sync_repository(repo_id: int, actor: User) -> dict:
+    repo = get_repository_or_404(repo_id)
+    repo.sync_status = "active"
+    repo.last_synced_at = utcnow()
+    record_audit_log("repository.synced", "repository", repo.id, actor_id=actor.id)
+    db.session.commit()
+    return {
+        "repository": repo.to_dict(),
+        "open_pull_requests": PullRequest.query.filter_by(repository_id=repo.id, status="open").count(),
+        "total_commits": Commit.query.filter_by(repository_id=repo.id).count(),
+    }
+
+
+def list_pull_requests(
+    repo_id: int,
+    *,
+    status: str = "",
+    task_id: int | None = None,
+    page: int = 1,
+    per_page: int = 20,
+) -> tuple[list[dict], dict]:
+    get_repository_or_404(repo_id)
+    query = PullRequest.query.filter_by(repository_id=repo_id)
+    if status:
+        query = query.filter(PullRequest.status == status.strip().lower())
+    if task_id is not None:
+        query = query.filter(PullRequest.task_id == task_id)
+    query = query.order_by(PullRequest.pr_number.desc())
+    return paginate_query(query, page, per_page, lambda p: p.to_dict())
+
+
+def create_or_update_pull_request(repo_id: int, data: dict, actor: User) -> PullRequest:
+    repo = get_repository_or_404(repo_id)
+    pr_number = int(data.get("pr_number") or 0)
+    if pr_number <= 0:
+        raise ValidationError("Positive pr_number is required", status=422)
+
+    title = clean_str(data.get("title"), 220)
+    branch_name = clean_str(data.get("branch_name"), 160)
+    if not title or not branch_name:
+        raise ValidationError("title and branch_name are required", status=422)
+
+    task_id = data.get("task_id")
+    if task_id is not None:
+        task = db.session.get(Task, int(task_id))
+        if task is None or task.project_id != repo.project_id:
+            raise ValidationError("task_id must belong to the repository's project", status=422)
+        task_id = task.id
+    else:
+        task_id = _extract_linked_task_id(repo.project_id, branch_name, title)
+
+    status = normalize_enum(data.get("status"), PR_STATUSES, "status", default="open")
+    pr = PullRequest.query.filter_by(repository_id=repo.id, pr_number=pr_number).first()
+    if pr is not None:
+        raise ValidationError(f"Pull request #{pr_number} already exists on {repo.owner_repo}", status=409)
+
+    pr = PullRequest(
+        repository_id=repo.id,
+        task_id=task_id,
+        pr_number=pr_number,
+        title=title,
+        branch_name=branch_name,
+        author_handle=clean_str(data.get("author_handle"), 80) or actor.email.split("@")[0],
+        additions=max(0, int(data.get("additions", 0))),
+        deletions=max(0, int(data.get("deletions", 0))),
+        status=status,
+        merged_at=utcnow() if status == "merged" else None,
+    )
+    db.session.add(pr)
+    db.session.flush()
+    record_audit_log("pull_request.recorded", "pull_request", pr.id, actor_id=actor.id)
+    db.session.commit()
+    return pr
+
+
+def update_pull_request_status(pr_id: int, data: dict, actor: User) -> PullRequest:
+    pr = db.session.get(PullRequest, pr_id)
+    if pr is None:
+        raise ValidationError("Pull request not found", status=404)
+    if "status" in data:
+        pr.status = normalize_enum(data.get("status"), PR_STATUSES, "status", default=pr.status)
+        if pr.status == "merged" and pr.merged_at is None:
+            pr.merged_at = utcnow()
+    if "title" in data:
+        title = clean_str(data.get("title"), 220)
+        if not title:
+            raise ValidationError("title cannot be blank", status=422)
+        pr.title = title
+    record_audit_log("pull_request.updated", "pull_request", pr.id, actor_id=actor.id, details={"status": pr.status})
+    db.session.commit()
+    return pr
+
+
+def list_commits(repo_id: int, *, author: str = "", page: int = 1, per_page: int = 20) -> tuple[list[dict], dict]:
+    get_repository_or_404(repo_id)
+    query = Commit.query.filter_by(repository_id=repo_id)
+    if author:
+        query = query.filter(Commit.author_name.ilike(f"%{author.strip()}%"))
+    query = query.order_by(Commit.id.desc())
+    return paginate_query(query, page, per_page, lambda c: c.to_dict())
+
+
+def record_commit(repo_id: int, data: dict, actor: User) -> Commit:
+    repo = get_repository_or_404(repo_id)
+    sha = clean_str(data.get("sha"), 64)
+    message = clean_str(data.get("message"), 255)
+    if not sha or not message:
+        raise ValidationError("sha and message are required", status=422)
+    if Commit.query.filter_by(sha=sha).first() is not None:
+        raise ValidationError(f"Commit '{sha}' already recorded", status=409)
+
+    pr_id = data.get("pull_request_id")
+    if pr_id is not None:
+        pr = PullRequest.query.filter_by(id=int(pr_id), repository_id=repo.id).first()
+        if pr is None:
+            raise ValidationError("pull_request_id does not belong to this repository", status=422)
+        pr_id = pr.id
+
+    commit = Commit(
+        repository_id=repo.id,
+        pull_request_id=pr_id,
+        sha=sha,
+        author_name=clean_str(data.get("author_name"), 120) or actor.full_name,
+        message=message,
+    )
+    db.session.add(commit)
+    db.session.flush()
+    record_audit_log("commit.recorded", "commit", commit.id, actor_id=actor.id, details={"sha": sha})
+    db.session.commit()
+    return commit
