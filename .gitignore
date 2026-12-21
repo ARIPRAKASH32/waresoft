@@ -33,3 +33,15 @@ Thumbs.db
 # Environment variables
 .env
 .env.local
+
+# Databases & local storage
+instance/
+*.db
+*.sqlite
+*.sqlite3
+backend/uploads/
+
+# Testing & coverage
+.pytest_cache/
+.coverage
+htmlcov/
