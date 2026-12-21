@@ -42,6 +42,7 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
     _configure_logging(app)
 
     db.init_app(app)
+    from backend.app import models  # noqa: F401,E402
     migrate.init_app(app, db, directory=os.path.join(BACKEND_DIR, "migrations"))
     limiter.init_app(app)
 
