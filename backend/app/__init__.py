@@ -4,8 +4,10 @@ import logging
 import os
 
 from flask import Flask
+from sqlalchemy import text
 
-from backend.app.config import get_config, validate_runtime_env
+from backend.app.config import BACKEND_DIR, get_config, validate_runtime_env
+from backend.app.extensions import db, limiter, migrate
 from backend.app.utils.responses import ok, register_error_handlers
 
 
@@ -22,7 +24,7 @@ def _configure_logging(app: Flask) -> None:
 
 def create_app(config_name: str | None = None, overrides: dict | None = None) -> Flask:
     """Construct and configure a Flask application instance."""
-    repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+    repo_root = os.path.abspath(os.path.join(BACKEND_DIR, ".."))
     app = Flask(
         __name__,
         template_folder=os.path.join(repo_root, "frontend", "templates"),
@@ -38,16 +40,28 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
     validate_runtime_env(app)
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
     _configure_logging(app)
+
+    db.init_app(app)
+    migrate.init_app(app, db, directory=os.path.join(BACKEND_DIR, "migrations"))
+    limiter.init_app(app)
+
     register_error_handlers(app)
 
     @app.get("/api/v1/health")
     def health_check():
+        db_status = "connected"
+        dialect = db.engine.dialect.name
+        try:
+            db.session.execute(text("SELECT 1"))
+        except Exception:
+            db_status = "error"
         return ok(
             {
-                "status": "ok",
+                "status": "ok" if db_status == "connected" else "degraded",
                 "service": "waresoft-backend",
                 "environment": app.config.get("ENV_NAME", "development"),
                 "version": app.config.get("API_VERSION", "v1"),
+                "database": {"dialect": dialect, "status": db_status},
             }
         )
 

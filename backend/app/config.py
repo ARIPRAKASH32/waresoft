@@ -2,6 +2,7 @@
 
 from datetime import timedelta
 import os
+from urllib.parse import quote_plus
 
 from dotenv import load_dotenv
 
@@ -15,6 +16,17 @@ load_dotenv(os.path.join(BACKEND_DIR, ".env"), override=False)
 DEFAULT_DEV_SECRET = "dev-insecure-waresoft-change-me"
 
 
+def build_mysql_uri(env: dict | None = None) -> str:
+    """Build a safe MySQL + PyMySQL SQLAlchemy URI from environment variables."""
+    src = env if env is not None else os.environ
+    user = quote_plus(src.get("MYSQL_USER", "waresoft_user"))
+    password = quote_plus(src.get("MYSQL_PASSWORD", ""))
+    host = src.get("MYSQL_HOST", "127.0.0.1")
+    port = src.get("MYSQL_PORT", "3306")
+    database = src.get("MYSQL_DATABASE", "waresoft_db")
+    return f"mysql+pymysql://{user}:{password}@{host}:{port}/{database}?charset=utf8mb4"
+
+
 class BaseConfig:
     """Base configuration shared across all environments."""
 
@@ -22,6 +34,7 @@ class BaseConfig:
     API_VERSION = "v1"
     SECRET_KEY = os.environ.get("SECRET_KEY", DEFAULT_DEV_SECRET)
     JSON_SORT_KEYS = False
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     UPLOAD_FOLDER = os.environ.get("UPLOAD_FOLDER", os.path.join(BACKEND_DIR, "uploads"))
     MAX_CONTENT_LENGTH = int(os.environ.get("MAX_CONTENT_LENGTH_BYTES", 10 * 1024 * 1024))
@@ -54,30 +67,41 @@ class BaseConfig:
 
 
 class DevelopmentConfig(BaseConfig):
-    """Local development configuration."""
+    """Local development configuration (SQLite by default or DATABASE_URL)."""
 
     ENV_NAME = "development"
     DEBUG = True
     TESTING = False
+    SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL") or (
+        f"sqlite:///{os.path.join(BACKEND_DIR, 'waresoft_dev.db')}"
+    )
 
 
 class TestingConfig(BaseConfig):
-    """Isolated automated test configuration."""
+    """Isolated automated test configuration (in-memory SQLite)."""
 
     ENV_NAME = "testing"
     DEBUG = False
     TESTING = True
     RATELIMIT_ENABLED = False
     SECRET_KEY = "test-suite-ephemeral-signing-key-2026"
+    SQLALCHEMY_DATABASE_URI = os.environ.get("TEST_DATABASE_URL", "sqlite:///:memory:")
 
 
 class ProductionConfig(BaseConfig):
-    """Hardened production deployment configuration."""
+    """Hardened production deployment configuration (MySQL 8.0 primary)."""
 
     ENV_NAME = "production"
     DEBUG = False
     TESTING = False
     SESSION_COOKIE_SECURE = os.environ.get("SESSION_COOKIE_SECURE", "true").lower() == "true"
+    SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL") or build_mysql_uri()
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        "pool_pre_ping": True,
+        "pool_recycle": 1800,
+        "pool_size": 10,
+        "max_overflow": 20,
+    }
 
 
 config_by_name = {
