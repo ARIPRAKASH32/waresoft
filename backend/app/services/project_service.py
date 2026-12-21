@@ -8,7 +8,7 @@ from backend.app.extensions import db
 from backend.app.models.auth import User
 from backend.app.models.clients import Client
 from backend.app.models.commercial import Proposal
-from backend.app.models.delivery import Milestone, Project, ProjectMember, Team
+from backend.app.models.delivery import Milestone, Project, ProjectMember, Sprint, Task, Team
 from backend.app.services.client_service import is_client_scoped_only
 from backend.app.utils.security import record_audit_log
 from backend.app.utils.validation import ValidationError, clean_str, normalize_enum, paginate_query
@@ -367,3 +367,122 @@ def delete_milestone(milestone_id: int, actor: User) -> int:
     record_audit_log("milestone.deleted", "milestone", milestone_id, actor_id=actor.id)
     db.session.commit()
     return project_progress
+
+
+SPRINT_STATUSES = {"planned", "active", "completed"}
+
+
+def sync_sprint_points(sprint: Sprint) -> Sprint:
+    """Recompute committed and completed story points from sprint tasks."""
+    tasks = Task.query.filter_by(sprint_id=sprint.id).all()
+    sprint.committed_points = sum(t.story_points for t in tasks)
+    sprint.completed_points = sum(t.story_points for t in tasks if t.status == "completed")
+    return sprint
+
+
+def list_sprints(ident: int | str, actor: User) -> list[dict]:
+    proj = resolve_project_or_404(ident, actor=actor)
+    rows = Sprint.query.filter_by(project_id=proj.id).order_by(Sprint.id.asc()).all()
+    return [s.to_dict() for s in rows]
+
+
+def create_sprint(ident: int | str, data: dict, actor: User) -> Sprint:
+    proj = resolve_project_or_404(ident, actor=None)
+    name = clean_str(data.get("name"), 80)
+    if not name:
+        raise ValidationError("Sprint name is required", status=422)
+
+    start_dt = _parse_iso_date(data.get("start_date"), "start_date")
+    end_dt = _parse_iso_date(data.get("end_date"), "end_date")
+    if start_dt and end_dt and end_dt < start_dt:
+        raise ValidationError("end_date cannot precede start_date", status=422)
+
+    sprint = Sprint(
+        project_id=proj.id,
+        name=name,
+        goal=clean_str(data.get("goal"), 255),
+        start_date=start_dt,
+        end_date=end_dt,
+        status="planned",
+    )
+    db.session.add(sprint)
+    db.session.flush()
+    record_audit_log("sprint.created", "sprint", sprint.id, actor_id=actor.id, details={"project_id": proj.id, "name": name})
+    db.session.commit()
+    return sprint
+
+
+def update_sprint(sprint_id: int, data: dict, actor: User) -> Sprint:
+    sprint = db.session.get(Sprint, sprint_id)
+    if sprint is None:
+        raise ValidationError("Sprint not found", status=404)
+    if "name" in data:
+        name = clean_str(data.get("name"), 80)
+        if not name:
+            raise ValidationError("name cannot be empty", status=422)
+        sprint.name = name
+    if "goal" in data:
+        sprint.goal = clean_str(data.get("goal"), 255)
+    if "start_date" in data:
+        sprint.start_date = _parse_iso_date(data["start_date"], "start_date")
+    if "end_date" in data:
+        sprint.end_date = _parse_iso_date(data["end_date"], "end_date")
+    if sprint.start_date and sprint.end_date and sprint.end_date < sprint.start_date:
+        raise ValidationError("end_date cannot precede start_date", status=422)
+
+    record_audit_log("sprint.updated", "sprint", sprint.id, actor_id=actor.id)
+    db.session.commit()
+    return sprint
+
+
+def start_sprint(sprint_id: int, actor: User) -> Sprint:
+    sprint = db.session.get(Sprint, sprint_id)
+    if sprint is None:
+        raise ValidationError("Sprint not found", status=404)
+    if sprint.status == "completed":
+        raise ValidationError("Completed sprints cannot be restarted", status=409)
+
+    existing_active = Sprint.query.filter(
+        Sprint.project_id == sprint.project_id,
+        Sprint.status == "active",
+        Sprint.id != sprint.id,
+    ).first()
+    if existing_active is not None:
+        raise ValidationError(
+            f"Project already has an active sprint ({existing_active.name})",
+            status=409,
+        )
+
+    sprint.status = "active"
+    sync_sprint_points(sprint)
+    record_audit_log("sprint.started", "sprint", sprint.id, actor_id=actor.id)
+    db.session.commit()
+    return sprint
+
+
+def complete_sprint(sprint_id: int, data: dict, actor: User) -> tuple[Sprint, int]:
+    sprint = db.session.get(Sprint, sprint_id)
+    if sprint is None:
+        raise ValidationError("Sprint not found", status=404)
+    if sprint.status == "completed":
+        raise ValidationError("Sprint is already completed", status=409)
+
+    sync_sprint_points(sprint)
+    rolled_over = 0
+    if bool(data.get("move_incomplete_to_backlog", True)):
+        incomplete = Task.query.filter(Task.sprint_id == sprint.id, Task.status != "completed").all()
+        for t in incomplete:
+            t.sprint_id = None
+            t.status = "backlog"
+            rolled_over += 1
+
+    sprint.status = "completed"
+    record_audit_log(
+        "sprint.completed",
+        "sprint",
+        sprint.id,
+        actor_id=actor.id,
+        details={"completed_points": sprint.completed_points, "rolled_over_tasks": rolled_over},
+    )
+    db.session.commit()
+    return sprint, rolled_over
