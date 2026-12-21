@@ -46,6 +46,7 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
     migrate.init_app(app, db, directory=os.path.join(BACKEND_DIR, "migrations"))
     limiter.init_app(app)
 
+    from backend.app.routes.analytics import analytics_bp  # noqa: E402
     from backend.app.routes.auth import auth_bp  # noqa: E402
     from backend.app.routes.billing import billing_bp  # noqa: E402
     from backend.app.routes.clients import clients_bp  # noqa: E402
@@ -89,6 +90,7 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
     app.register_blueprint(sla_bp)
     app.register_blueprint(billing_bp)
     app.register_blueprint(notifications_bp)
+    app.register_blueprint(analytics_bp)
 
     @app.cli.command("seed-rbac")
     def seed_rbac_command():
