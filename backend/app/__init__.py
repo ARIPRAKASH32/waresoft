@@ -47,6 +47,7 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
     limiter.init_app(app)
 
     from backend.app.routes.auth import auth_bp  # noqa: E402
+    from backend.app.routes.billing import billing_bp  # noqa: E402
     from backend.app.routes.clients import clients_bp  # noqa: E402
     from backend.app.routes.deployments import deployments_bp  # noqa: E402
     from backend.app.routes.documents import documents_bp  # noqa: E402
@@ -85,6 +86,7 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
     app.register_blueprint(deployments_bp)
     app.register_blueprint(maintenance_bp)
     app.register_blueprint(sla_bp)
+    app.register_blueprint(billing_bp)
 
     @app.cli.command("seed-rbac")
     def seed_rbac_command():
