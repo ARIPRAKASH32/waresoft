@@ -1,0 +1,55 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: waresoft-mysql
+    restart: unless-stopped
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-waresoft_db}
+      MYSQL_USER: ${MYSQL_USER:-waresoft_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-change_me_db_password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change_me_root_password}
+    ports:
+      - "3306:3306"
+    volumes:
+      - waresoft_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    container_name: waresoft-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      FLASK_ENV: ${FLASK_ENV:-production}
+      FLASK_APP: backend/run.py
+      SECRET_KEY: ${SECRET_KEY:-replace_with_32_char_production_secret}
+      MYSQL_HOST: db
+      MYSQL_PORT: "3306"
+      MYSQL_USER: ${MYSQL_USER:-waresoft_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-change_me_db_password}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-waresoft_db}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:-}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5000}
+    ports:
+      - "5000:5000"
+    volumes:
+      - waresoft_uploads:/app/backend/uploads
+    command: >
+      sh -c "flask --app backend/run.py db upgrade &&
+             flask --app backend/run.py seed-rbac &&
+             gunicorn --bind 0.0.0.0:5000 --workers 4 --timeout 60 backend.run:app"
+
+volumes:
+  waresoft_mysql_data:
+  waresoft_uploads:
