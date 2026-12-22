@@ -93,3 +93,5 @@ def paginate_query(query, page: int, per_page: int, serializer):
         "pages": pagination.pages,
     }
     return items, meta
+
+# Request payload validation helpers
