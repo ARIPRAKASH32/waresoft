@@ -65,3 +65,5 @@ def register_error_handlers(app: Flask) -> None:
     def handle_unexpected_error(exc: Exception):
         app.logger.exception("Unhandled backend exception: %s", exc)
         return err("INTERNAL_SERVER_ERROR", "An unexpected server error occurred", 500)
+
+# Standardized JSON response helpers
