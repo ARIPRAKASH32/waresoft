@@ -2,8 +2,8 @@
 
 
 def test_invoice_and_idempotent_payment_settlement(client, auth_factory):
-    _, finance_headers = auth_factory("finance@waresoft.dev", "finance")
-    _, pm_headers = auth_factory("pm@waresoft.dev", "project_manager")
+    _, finance_headers = auth_factory("finance@waresot.dev", "finance")
+    _, pm_headers = auth_factory("pm@waresot.dev", "project_manager")
     _, c1_headers = auth_factory("c1@acme.io", "client")
     _, c2_headers = auth_factory("c2@other.io", "client")
 

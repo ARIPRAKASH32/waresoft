@@ -11,18 +11,67 @@
             <!-- Header -->
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
                 <div>
-                    <div class="d-flex align-items-center gap-3 mb-1">
-                        <h1 class="fs-4 fw-semibold ws-text-ink m-0">Projects &amp; Delivery Studio</h1>
-                        <span class="ws-status-inline font-monospace" style="font-size: 11px;"><span class="status-dot status-dot-live"></span> NX-{{ "%03d"|format(project_id|default(101)) }} Active</span>
-                    </div>
-                    <p class="ws-text-secondary small m-0">Switch cleanly between active workspaces, Sprint Kanban, milestones, backlog, and team capacity.</p>
+                    <h1 class="fs-4 fw-semibold ws-text-ink m-0">Projects &amp; Delivery Studio</h1>
                 </div>
-                <div class="d-flex gap-2">
+                <div class="d-flex flex-wrap gap-2">
+                    {% if has_perm('projects:manage') and clients_choices %}
+                    <button type="button" class="ws-btn ws-btn-primary ws-btn-sm" onclick="document.getElementById('newProjectPanel').classList.toggle('d-none')">
+                        <i class="bi bi-plus-lg"></i> New Project
+                    </button>
+                    {% elif is_authenticated %}
                     <a href="/client?tab=submit" class="ws-btn ws-btn-primary ws-btn-sm">
-                        <i class="bi bi-plus-lg"></i> Incept Project
+                        <i class="bi bi-plus-lg"></i> Submit RFP
                     </a>
+                    {% else %}
+                    <a href="/auth" class="ws-btn ws-btn-primary ws-btn-sm">
+                        <i class="bi bi-box-arrow-in-right"></i> Sign In to Manage
+                    </a>
+                    {% endif %}
                 </div>
             </div>
+
+            {% if has_perm('projects:manage') and clients_choices %}
+            <!-- Real Project Creation Form -->
+            <div id="newProjectPanel" class="ws-card p-4 mb-4 d-none">
+                <h5 class="ws-text-ink fs-6 fw-semibold mb-3">Create Software Project</h5>
+                <form class="row g-3" onsubmit="handleCreateProject(event)">
+                    <div class="col-md-4">
+                        <label class="ws-label" for="newProjName">Software Project Name</label>
+                        <input type="text" id="newProjName" class="ws-input" placeholder="e.g. Cloud Billing API" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="ws-label" for="newProjClient">Client</label>
+                        <select id="newProjClient" class="ws-select" required>
+                            {% for c in clients_choices %}
+                            <option value="{{ c.id }}">{{ c.company_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="ws-label" for="newProjDomain">Domain</label>
+                        <select id="newProjDomain" class="ws-select">
+                            <option value="fintech">FinTech</option>
+                            <option value="saas" selected>Cloud &amp; SaaS</option>
+                            <option value="healthcare">Healthcare</option>
+                            <option value="ai">AI &amp; Data</option>
+                            <option value="cloud">Cloud API</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="ws-label" for="newProjStack">Software Stack</label>
+                        <input type="text" id="newProjStack" class="ws-input" value="Python + React + Postgres" required>
+                    </div>
+                    <div class="col-md-9">
+                        <label class="ws-label" for="newProjDesc">Scope Summary</label>
+                        <input type="text" id="newProjDesc" class="ws-input" placeholder="Describe software architecture and deliverables" required>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end gap-2">
+                        <button type="submit" class="ws-btn ws-btn-navy ws-btn-sm flex-grow-1" id="createProjBtn">Create Project</button>
+                        <button type="button" class="ws-btn ws-btn-secondary ws-btn-sm" onclick="document.getElementById('newProjectPanel').classList.add('d-none')">Cancel</button>
+                    </div>
+                </form>
+            </div>
+            {% endif %}
 
             <!-- Unified Workspace Tab Bar -->
             <div class="jp-tab-strip">
@@ -54,203 +103,178 @@
                             </div>
                         </div>
                         <div class="col-lg-6 d-flex flex-wrap gap-2 justify-content-lg-end">
-                            <button type="button" class="ws-filter-chip active" onclick="setQuickDomain('all', this)">All</button>
+                            <button type="button" class="ws-filter-chip active" onclick="setQuickDomain('all', this)">All Software</button>
                             <button type="button" class="ws-filter-chip" onclick="setQuickDomain('fintech', this)">FinTech</button>
-                            <button type="button" class="ws-filter-chip" onclick="setQuickDomain('logistics', this)">Logistics</button>
+                            <button type="button" class="ws-filter-chip" onclick="setQuickDomain('saas', this)">Cloud &amp; SaaS</button>
                             <button type="button" class="ws-filter-chip" onclick="setQuickDomain('healthcare', this)">Healthcare</button>
                         </div>
                     </div>
                 </div>
 
                 <div class="row g-4" id="projectsGrid">
-                    <div class="col-lg-4 col-md-6 project-item" data-domain="fintech">
+                    {% for p in projects %}
+                    <div class="col-lg-4 col-md-6 project-item" data-domain="{{ p.domain }}">
                         <div class="ws-opp-card ws-card-interactive">
                             <div>
                                 <div class="d-flex justify-content-between align-items-center mb-3">
-                                    <span class="ws-opp-org"><i class="bi bi-building ws-text-muted"></i> FinTech Global</span>
-                                    <span class="ws-pill ws-pill-telemetry">Sprint 4</span>
+                                    <span class="ws-opp-org"><i class="bi bi-building ws-text-muted"></i> {{ p.client_name }}</span>
+                                    <span class="ws-pill ws-pill-telemetry">{{ p.sprint_label }}</span>
                                 </div>
-                                <h4 class="ws-text-ink fs-6 fw-semibold mb-2">NX-101: Payment Router Core</h4>
-                                <div class="d-flex flex-wrap gap-2 mb-3">
-                                    <span class="ws-meta-tag">Flask + Redis</span>
-                                    <span class="ws-meta-tag tabular-nums">$45,000</span>
+                                <h4 class="ws-text-ink fs-6 fw-semibold mb-3">{{ p.name }}</h4>
+                                <div class="d-flex flex-wrap gap-2 mb-4">
+                                    <span class="ws-meta-tag">{{ p.tech_stack }}</span>
+                                    <span class="ws-meta-tag tabular-nums">{{ p.budget_usd }}</span>
                                 </div>
-                                <p class="ws-text-secondary small mb-4">Fault-tolerant multi-currency checkout router and webhook engine.</p>
                             </div>
-                            <div class="pt-3 border-top d-flex justify-content-between align-items-center gap-3" style="border-color: var(--ws-border-quiet) !important;">
-                                <div class="d-flex align-items-center gap-2 flex-grow-1">
-                                    <div class="progress flex-grow-1" style="height: 4px; background-color: rgba(255,255,255,0.06);">
-                                        <div class="progress-bar" style="width: 75%; background-color: var(--ws-brand-blue);"></div>
-                                    </div>
-                                    <span class="font-monospace small ws-text-ink tabular-nums">75%</span>
+                            <div class="pt-3 border-top" style="border-color: var(--ws-border-quiet) !important;">
+                                <div class="d-flex justify-content-between small mb-2">
+                                    <span class="ws-text-muted">Completion</span>
+                                    <span class="tabular-nums ws-text-ink fw-semibold">{{ p.progress_pct }}%</span>
                                 </div>
-                                <button class="ws-btn ws-btn-primary ws-btn-sm" onclick="switchProjTab('kanban', document.querySelector('[data-ptab=kanban]'))">Open Kanban</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-4 col-md-6 project-item" data-domain="logistics">
-                        <div class="ws-opp-card ws-card-interactive">
-                            <div>
-                                <div class="d-flex justify-content-between align-items-center mb-3">
-                                    <span class="ws-opp-org"><i class="bi bi-building ws-text-muted"></i> Logix Worldwide</span>
-                                    <span class="ws-pill ws-pill-muted">Sprint 5</span>
+                                <div class="progress mb-3" style="height: 5px; background-color: var(--ws-border-quiet);">
+                                    <div class="progress-bar" style="width: {{ p.progress_pct }}%; background-color: var(--ws-brand-blue);"></div>
                                 </div>
-                                <h4 class="ws-text-ink fs-6 fw-semibold mb-2">NX-104: Cold-Chain Telemetry</h4>
-                                <div class="d-flex flex-wrap gap-2 mb-3">
-                                    <span class="ws-meta-tag">MQTT + Three.js</span>
-                                    <span class="ws-meta-tag tabular-nums">$78,000</span>
+                                <div class="d-flex gap-2">
+                                    <a href="/projects/{{ p.id }}/kanban" class="ws-btn ws-btn-primary ws-btn-sm flex-grow-1">Open Kanban</a>
+                                    <a href="/projects/{{ p.id }}/milestones" class="ws-btn ws-btn-outline ws-btn-sm">Milestones</a>
                                 </div>
-                                <p class="ws-text-secondary small mb-4">IoT cold-chain ingest hub and real-time edge anomaly alerts.</p>
-                            </div>
-                            <div class="pt-3 border-top d-flex justify-content-between align-items-center gap-3" style="border-color: var(--ws-border-quiet) !important;">
-                                <div class="d-flex align-items-center gap-2 flex-grow-1">
-                                    <div class="progress flex-grow-1" style="height: 4px; background-color: rgba(255,255,255,0.06);">
-                                        <div class="progress-bar" style="width: 90%; background-color: var(--ws-brand-cyan);"></div>
-                                    </div>
-                                    <span class="font-monospace small ws-text-ink tabular-nums">90%</span>
-                                </div>
-                                <button class="ws-btn ws-btn-secondary ws-btn-sm" onclick="switchProjTab('milestones', document.querySelector('[data-ptab=milestones]'))">Milestones</button>
                             </div>
                         </div>
                     </div>
-
-                    <div class="col-lg-4 col-md-6 project-item" data-domain="healthcare">
-                        <div class="ws-opp-card ws-card-interactive">
-                            <div>
-                                <div class="d-flex justify-content-between align-items-center mb-3">
-                                    <span class="ws-opp-org"><i class="bi bi-building ws-text-muted"></i> Aegis Health</span>
-                                    <span class="ws-pill ws-pill-warning">In Review</span>
-                                </div>
-                                <h4 class="ws-text-ink fs-6 fw-semibold mb-2">NX-109: HIPAA Telehealth Portal</h4>
-                                <div class="d-flex flex-wrap gap-2 mb-3">
-                                    <span class="ws-meta-tag">HIPAA AES-256</span>
-                                    <span class="ws-meta-tag tabular-nums">$32,000</span>
-                                </div>
-                                <p class="ws-text-secondary small mb-4">Outpatient telehealth consultation workspace and encrypted records.</p>
-                            </div>
-                            <div class="pt-3 border-top d-flex justify-content-between align-items-center gap-3" style="border-color: var(--ws-border-quiet) !important;">
-                                <div class="d-flex align-items-center gap-2 flex-grow-1">
-                                    <div class="progress flex-grow-1" style="height: 4px; background-color: rgba(255,255,255,0.06);">
-                                        <div class="progress-bar" style="width: 45%; background-color: var(--ws-signal-warning);"></div>
-                                    </div>
-                                    <span class="font-monospace small ws-text-ink tabular-nums">45%</span>
-                                </div>
-                                <button class="ws-btn ws-btn-secondary ws-btn-sm" onclick="switchProjTab('tasks', document.querySelector('[data-ptab=tasks]'))">Backlog</button>
-                            </div>
+                    {% else %}
+                    <div class="col-12">
+                        <div class="ws-card p-5 text-center ws-text-secondary">
+                            No software projects available in your scope yet.
                         </div>
                     </div>
+                    {% endfor %}
                 </div>
             </div>
 
             <!-- TAB 2: Sprint Kanban -->
             <div id="proj-kanban" class="proj-pane {% if active_tab != 'kanban' %}d-none{% endif %}">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="ws-text-secondary small">Drag and drop task cards across columns</span>
-                    <button class="ws-btn ws-btn-secondary ws-btn-sm" onclick="loadKanbanData()"><i class="bi bi-arrow-repeat"></i> Sync API</button>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div class="small ws-text-secondary">
+                        {% if active_project %}
+                        <strong>{{ active_project.name }}</strong>
+                        {% endif %}
+                    </div>
+                    <div class="d-flex gap-2">
+                        {% if has_perm('tasks:write') and active_project %}
+                        <button type="button" class="ws-btn ws-btn-primary ws-btn-sm" onclick="document.getElementById('newTaskBar').classList.toggle('d-none')">
+                            <i class="bi bi-plus-lg"></i> Add Task
+                        </button>
+                        {% endif %}
+                        <button type="button" class="ws-btn ws-btn-secondary ws-btn-sm" onclick="loadKanbanData()">
+                            <i class="bi bi-arrow-repeat"></i> Refresh
+                        </button>
+                    </div>
                 </div>
-                <div class="kanban-board-container d-flex gap-3 pb-4" style="min-height: 500px;">
-                    <div class="kanban-lane" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'backlog')">
-                        <div class="kanban-lane-header">
-                            <span class="fw-semibold ws-text-ink small">Backlog</span>
-                            <span class="font-monospace small ws-text-muted">2</span>
-                        </div>
-                        <div class="kanban-cards-wrapper" id="lane-backlog">
-                            <div class="kanban-card" draggable="true" ondragstart="handleDragStart(event, 'T-204')" id="card-T-204">
-                                <div class="d-flex justify-content-between mb-2">
-                                    <span class="font-monospace ws-text-cyan small fw-semibold">T-204</span>
-                                    <span class="ws-pill ws-pill-danger">High</span>
-                                </div>
-                                <div class="kanban-card-title">Webhook Retry Exponential Backoff</div>
-                            </div>
-                            <div class="kanban-card" draggable="true" ondragstart="handleDragStart(event, 'T-209')" id="card-T-209">
-                                <div class="d-flex justify-content-between mb-2">
-                                    <span class="font-monospace ws-text-cyan small fw-semibold">T-209</span>
-                                    <span class="ws-pill ws-pill-muted">Medium</span>
-                                </div>
-                                <div class="kanban-card-title">Optimize Jinja2 SSR Cache Headers</div>
-                            </div>
-                        </div>
-                    </div>
 
-                    <div class="kanban-lane" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'in_progress')">
-                        <div class="kanban-lane-header">
-                            <span class="fw-semibold ws-text-ink small">In Progress</span>
-                            <span class="font-monospace small ws-text-muted">2</span>
+                {% if has_perm('tasks:write') and active_project %}
+                <form id="newTaskBar" class="ws-card p-3 mb-3 d-none" onsubmit="handleCreateTask(event)">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-5">
+                            <label class="ws-label" for="newTaskTitle">Task Title</label>
+                            <input type="text" id="newTaskTitle" class="ws-input" placeholder="e.g. Implement OAuth2 token rotation" required>
                         </div>
-                        <div class="kanban-cards-wrapper" id="lane-in_progress">
-                            <div class="kanban-card" draggable="true" ondragstart="handleDragStart(event, 'T-198')" id="card-T-198">
-                                <div class="d-flex justify-content-between mb-2">
-                                    <span class="font-monospace ws-text-cyan small fw-semibold">T-198</span>
-                                    <span class="ws-pill ws-pill-navy">Critical</span>
-                                </div>
-                                <div class="kanban-card-title">Blend Design Tokens &amp; Workspace Tabs</div>
-                            </div>
-                            <div class="kanban-card" draggable="true" ondragstart="handleDragStart(event, 'T-201')" id="card-T-201">
-                                <div class="d-flex justify-content-between mb-2">
-                                    <span class="font-monospace ws-text-cyan small fw-semibold">T-201</span>
-                                    <span class="ws-pill ws-pill-danger">High</span>
-                                </div>
-                                <div class="kanban-card-title">Three.js Service Fabric Visualizer</div>
-                            </div>
+                        <div class="col-md-3">
+                            <label class="ws-label" for="newTaskPriority">Priority</label>
+                            <select id="newTaskPriority" class="ws-select">
+                                <option value="low">Low</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="high">High</option>
+                                <option value="critical">Critical</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="ws-label" for="newTaskPoints">Points</label>
+                            <input type="number" id="newTaskPoints" class="ws-input" value="5" min="1" max="21">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="ws-btn ws-btn-navy ws-btn-sm w-100">Save Task</button>
                         </div>
                     </div>
+                </form>
+                {% endif %}
 
-                    <div class="kanban-lane" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'code_review')">
+                <div class="kanban-board-container d-flex gap-3 pb-4" style="min-height: 460px;">
+                    {% for lane_key, lane_label in [('backlog', 'Backlog'), ('in_progress', 'In Progress'), ('code_review', 'Code Review'), ('completed', 'Completed')] %}
+                    <div class="kanban-lane" data-lane="{{ lane_key }}" ondragover="allowDrop(event)" ondrop="handleDrop(event, '{{ lane_key }}')">
                         <div class="kanban-lane-header">
-                            <span class="fw-semibold ws-text-ink small">Code Review</span>
-                            <span class="font-monospace small ws-text-muted">1</span>
+                            <span class="fw-semibold ws-text-ink small">{{ lane_label }}</span>
+                            <span class="tabular-nums small ws-text-muted" id="count-{{ lane_key }}">{{ kanban_cols[lane_key]|length }}</span>
                         </div>
-                        <div class="kanban-cards-wrapper" id="lane-code_review">
-                            <div class="kanban-card" draggable="true" ondragstart="handleDragStart(event, 'T-195')" id="card-T-195">
+                        <div class="kanban-cards-wrapper" id="lane-{{ lane_key }}">
+                            {% for t in kanban_cols[lane_key] %}
+                            <div class="kanban-card" draggable="{{ 'true' if has_perm('tasks:write') else 'false' }}" ondragstart="handleDragStart(event, '{{ t.code }}')" id="card-{{ t.code }}" data-code="{{ t.code }}">
                                 <div class="d-flex justify-content-between mb-2">
-                                    <span class="font-monospace ws-text-cyan small fw-semibold">T-195</span>
-                                    <span class="ws-pill ws-pill-warning">Review</span>
+                                    <span class="tabular-nums ws-text-cyan small fw-semibold">{{ t.code }}</span>
+                                    <span class="ws-pill {% if t.priority == 'critical' %}ws-pill-navy{% elif t.priority == 'high' %}ws-pill-danger{% elif lane_key == 'completed' %}ws-pill-success{% else %}ws-pill-muted{% endif %}">{{ t.priority|title }}</span>
                                 </div>
-                                <div class="kanban-card-title">Admin RBAC Middleware</div>
+                                <div class="kanban-card-title mb-2">{{ t.title }}</div>
+                                <div class="d-flex justify-content-between tabular-nums ws-text-muted" style="font-size: 11px;">
+                                    <span>{{ t.assignee }}</span>
+                                    <span>{{ t.story_points }} pts</span>
+                                </div>
                             </div>
+                            {% endfor %}
                         </div>
                     </div>
-
-                    <div class="kanban-lane" ondragover="allowDrop(event)" ondrop="handleDrop(event, 'completed')">
-                        <div class="kanban-lane-header">
-                            <span class="fw-semibold ws-text-ink small">Completed</span>
-                            <span class="font-monospace small ws-text-muted">1</span>
-                        </div>
-                        <div class="kanban-cards-wrapper" id="lane-completed">
-                            <div class="kanban-card" draggable="true" ondragstart="handleDragStart(event, 'T-185')" id="card-T-185">
-                                <div class="d-flex justify-content-between mb-2">
-                                    <span class="font-monospace small fw-semibold" style="color: var(--ws-signal-success);">T-185</span>
-                                    <span class="ws-pill ws-pill-success">Done</span>
-                                </div>
-                                <div class="kanban-card-title">Architecture Blueprint &amp; Schema</div>
-                            </div>
-                        </div>
-                    </div>
+                    {% endfor %}
                 </div>
             </div>
 
             <!-- TAB 3: Milestones -->
             <div id="proj-milestones" class="proj-pane {% if active_tab != 'milestones' %}d-none{% endif %}">
+                <div class="d-flex justify-content-between align-items-center mb-3" style="max-width: 920px;">
+                    <span class="ws-text-secondary small">{{ active_project.name if active_project else '' }} Milestones</span>
+                    {% if has_perm('milestones:write') and active_project %}
+                    <button type="button" class="ws-btn ws-btn-primary ws-btn-sm" onclick="document.getElementById('newMilestoneForm').classList.toggle('d-none')">
+                        <i class="bi bi-plus-lg"></i> Add Milestone
+                    </button>
+                    {% endif %}
+                </div>
+
+                {% if has_perm('milestones:write') and active_project %}
+                <form id="newMilestoneForm" class="ws-card p-3 mb-3 d-none" style="max-width: 920px;" onsubmit="handleCreateMilestone(event)">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-6">
+                            <label class="ws-label" for="msTitle">Milestone Title</label>
+                            <input type="text" id="msTitle" class="ws-input" placeholder="e.g. Phase 3: Production Cutover" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="ws-label" for="msAmount">Escrow USD</label>
+                            <input type="number" id="msAmount" class="ws-input" value="15000" min="0" required>
+                        </div>
+                        <div class="col-md-3">
+                            <button type="submit" class="ws-btn ws-btn-navy ws-btn-sm w-100">Create Milestone</button>
+                        </div>
+                    </div>
+                </form>
+                {% endif %}
+
                 <div class="d-flex flex-column gap-3" style="max-width: 920px;">
+                    {% for m in milestones %}
                     <div class="ws-card p-4">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <div class="ws-text-ink fw-semibold">Milestone 1: Architecture Blueprint &amp; Schema</div>
-                            <span class="ws-status-inline"><span class="status-dot status-dot-live"></span> Completed ($10,000 released)</span>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <div class="ws-text-ink fw-semibold">{{ m.title }}</div>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="ws-pill {% if m.status == 'completed' %}ws-pill-success{% else %}ws-pill-telemetry{% endif %}">
+                                    {{ m.progress_pct }}% &middot; {{ m.amount_usd }} ({{ m.status|replace('_', ' ')|title }})
+                                </span>
+                                {% if m.status != 'completed' and has_perm('milestones:write') %}
+                                <button type="button" class="ws-btn ws-btn-secondary ws-btn-sm" onclick="completeMilestone({{ m.id }})">Complete</button>
+                                {% endif %}
+                            </div>
                         </div>
                         <div class="progress my-2" style="height: 6px; background-color: var(--ws-border-quiet);">
-                            <div class="progress-bar" style="width: 100%; background-color: var(--ws-signal-success);"></div>
+                            <div class="progress-bar" style="width: {{ m.progress_pct }}%; background-color: {{ 'var(--ws-signal-success)' if m.status == 'completed' else 'var(--ws-brand-blue)' }};"></div>
                         </div>
                     </div>
-                    <div class="ws-card p-4">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <div class="ws-text-ink fw-semibold">Milestone 2: Webhook Engine &amp; Bank Connectors</div>
-                            <span class="ws-pill ws-pill-telemetry">78% in progress &middot; $22,000 escrow</span>
-                        </div>
-                        <div class="progress my-2" style="height: 6px; background-color: var(--ws-border-quiet);">
-                            <div class="progress-bar" style="width: 78%; background-color: var(--ws-brand-blue);"></div>
-                        </div>
-                    </div>
+                    {% else %}
+                    <div class="ws-card p-4 ws-text-secondary small">No milestones recorded for this project yet.</div>
+                    {% endfor %}
                 </div>
             </div>
 
@@ -269,22 +293,28 @@
                             </tr>
                         </thead>
                         <tbody>
+                            {% for t in tasks %}
                             <tr>
-                                <td class="font-monospace ws-text-cyan fw-semibold">T-198</td>
-                                <td class="ws-text-ink fw-medium">Blend Design Tokens &amp; Workspace Tabs</td>
-                                <td>Ari Prakash</td>
-                                <td><span class="ws-pill ws-pill-navy">Critical</span></td>
-                                <td class="font-monospace">8</td>
-                                <td><span class="ws-pill ws-pill-telemetry">In Progress</span></td>
+                                <td class="tabular-nums ws-text-cyan fw-semibold">{{ t.code }}</td>
+                                <td class="ws-text-ink fw-medium">{{ t.title }}</td>
+                                <td>{{ t.assignee_names }}</td>
+                                <td><span class="ws-pill ws-pill-navy">{{ t.priority|title }}</span></td>
+                                <td class="tabular-nums">{{ t.story_points }}</td>
+                                <td>
+                                    {% if has_perm('tasks:write') %}
+                                    <select class="ws-select py-1 px-2 small" style="width: auto;" onchange="updateTaskStatus('{{ t.code }}', this.value)">
+                                        {% for s_val, s_lbl in [('backlog', 'Backlog'), ('in_progress', 'In Progress'), ('code_review', 'Code Review'), ('completed', 'Completed')] %}
+                                        <option value="{{ s_val }}" {% if t.status == s_val %}selected{% endif %}>{{ s_lbl }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    {% else %}
+                                    <span class="ws-pill ws-pill-telemetry">{{ t.status|replace('_', ' ')|title }}</span>
+                                    {% endif %}
+                                </td>
                             </tr>
-                            <tr>
-                                <td class="font-monospace ws-text-cyan fw-semibold">T-195</td>
-                                <td class="ws-text-ink fw-medium">Admin RBAC Middleware</td>
-                                <td>Datcha</td>
-                                <td><span class="ws-pill ws-pill-warning">High</span></td>
-                                <td class="font-monospace">5</td>
-                                <td><span class="ws-pill ws-pill-warning">Review</span></td>
-                            </tr>
+                            {% else %}
+                            <tr><td colspan="6" class="text-center ws-text-muted py-4">No backlog tasks for this project.</td></tr>
+                            {% endfor %}
                         </tbody>
                     </table>
                 </div>
@@ -297,24 +327,20 @@
                         <thead>
                             <tr>
                                 <th>Engineer</th>
-                                <th>Role</th>
-                                <th>Sprint Hours</th>
-                                <th>Utilization</th>
+                                <th>Project Role</th>
+                                <th>Allocation</th>
                             </tr>
                         </thead>
                         <tbody>
+                            {% for m in members %}
                             <tr>
-                                <td class="ws-text-ink fw-semibold">Ari Prakash</td>
-                                <td class="ws-text-secondary">Lead Frontend</td>
-                                <td class="font-monospace">36 / 40 hrs</td>
-                                <td class="font-monospace ws-text-blue fw-semibold">90%</td>
+                                <td class="ws-text-ink fw-semibold">{{ m.name }}</td>
+                                <td class="ws-text-secondary">{{ m.role }}</td>
+                                <td class="tabular-nums ws-text-blue fw-semibold">{{ m.allocation_pct }}%</td>
                             </tr>
-                            <tr>
-                                <td class="ws-text-ink fw-semibold">Datcha</td>
-                                <td class="ws-text-secondary">Backend Architect</td>
-                                <td class="font-monospace">38 / 40 hrs</td>
-                                <td class="font-monospace ws-text-cyan fw-semibold">95%</td>
-                            </tr>
+                            {% else %}
+                            <tr><td colspan="3" class="text-center ws-text-muted py-4">{{ 'Sign in to inspect assigned project engineers.' if not is_authenticated else 'No project members assigned yet.' }}</td></tr>
+                            {% endfor %}
                         </tbody>
                     </table>
                 </div>
@@ -326,9 +352,14 @@
 
 {% block scripts %}
 <script>
+    const activeProjectId = {{ active_project.id if active_project else 'null' }};
+    const activeSprintId = {{ sprints[0].id if sprints else 'null' }};
+    const canWriteTasks = {{ 'true' if has_perm('tasks:write') else 'false' }};
+
     function switchProjTab(tab, btn) {
         document.querySelectorAll('.proj-pane').forEach(p => p.classList.add('d-none'));
-        document.getElementById('proj-' + tab).classList.remove('d-none');
+        const target = document.getElementById('proj-' + tab);
+        if (target) target.classList.remove('d-none');
         document.querySelectorAll('.jp-tab-btn').forEach(b => b.classList.remove('active'));
         if (btn) btn.classList.add('active');
     }
@@ -340,6 +371,7 @@
         if (btn) btn.classList.add('active');
         filterProjects();
     }
+
     function filterProjects() {
         const q = (document.getElementById('projectSearch').value || '').toLowerCase();
         document.querySelectorAll('.project-item').forEach(card => {
@@ -348,22 +380,126 @@
         });
     }
 
+    function refreshColumnCounts() {
+        ['backlog', 'in_progress', 'code_review', 'completed'].forEach(lane => {
+            const el = document.getElementById('count-' + lane);
+            const wrap = document.getElementById('lane-' + lane);
+            if (el && wrap) el.textContent = wrap.children.length;
+        });
+    }
+
     let draggedTaskId = null;
-    function handleDragStart(e, id) { draggedTaskId = id; e.dataTransfer.setData('text/plain', id); }
-    function allowDrop(e) { e.preventDefault(); }
-    function handleDrop(e, lane) {
+    function handleDragStart(e, id) {
+        if (!canWriteTasks) return;
+        draggedTaskId = id;
+        e.dataTransfer.setData('text/plain', id);
+    }
+
+    function allowDrop(e) {
+        if (canWriteTasks) e.preventDefault();
+    }
+
+    async function handleDrop(e, lane) {
         e.preventDefault();
+        if (!canWriteTasks) {
+            WareSotAPI.showToast('Sign in with task permissions to move Kanban cards.', 'warning');
+            return;
+        }
         const id = e.dataTransfer.getData('text/plain') || draggedTaskId;
         const card = document.getElementById('card-' + id);
         const target = document.getElementById('lane-' + lane);
         if (card && target) {
+            const prevParent = card.parentElement;
             target.appendChild(card);
-            WareSoftAPI.showToast(`Moved ${id} to ${lane.replace('_', ' ')}`, 'success');
+            refreshColumnCounts();
+            try {
+                await WareSotAPI.fetch('/api/v1/tasks/' + encodeURIComponent(id), {
+                    method: 'PATCH',
+                    body: JSON.stringify({ status: lane })
+                });
+                WareSotAPI.showToast(`Saved ${id} in ${lane.replace('_', ' ')}`, 'success');
+            } catch (err) {
+                if (prevParent) prevParent.appendChild(card);
+                refreshColumnCounts();
+            }
         }
     }
+
+    async function updateTaskStatus(code, status) {
+        await WareSotAPI.fetch('/api/v1/tasks/' + encodeURIComponent(code), {
+            method: 'PATCH',
+            body: JSON.stringify({ status })
+        });
+        WareSotAPI.showToast(`Updated ${code} to ${status.replace('_', ' ')}`, 'success');
+    }
+
+    async function handleCreateProject(e) {
+        e.preventDefault();
+        const btn = document.getElementById('createProjBtn');
+        btn.disabled = true;
+        try {
+            const res = await WareSotAPI.fetch('/api/v1/projects', {
+                method: 'POST',
+                body: JSON.stringify({
+                    name: document.getElementById('newProjName').value.trim(),
+                    client_id: parseInt(document.getElementById('newProjClient').value, 10),
+                    domain: document.getElementById('newProjDomain').value,
+                    tech_stack: document.getElementById('newProjStack').value.trim(),
+                    description: document.getElementById('newProjDesc').value.trim(),
+                    budget_cents: 4500000
+                })
+            });
+            WareSotAPI.showToast(res.message || 'Project created.', 'success');
+            setTimeout(() => window.location.href = '/projects/' + res.data.project.id, 300);
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    async function handleCreateTask(e) {
+        e.preventDefault();
+        if (!activeProjectId) return;
+        const payload = {
+            project_id: activeProjectId,
+            title: document.getElementById('newTaskTitle').value.trim(),
+            priority: document.getElementById('newTaskPriority').value,
+            story_points: parseInt(document.getElementById('newTaskPoints').value, 10) || 5
+        };
+        if (activeSprintId) payload.sprint_id = activeSprintId;
+        const res = await WareSotAPI.fetch('/api/v1/tasks', {
+            method: 'POST',
+            body: JSON.stringify(payload)
+        });
+        WareSotAPI.showToast(res.message || 'Task created.', 'success');
+        setTimeout(() => window.location.href = `/projects/${activeProjectId}/kanban`, 300);
+    }
+
+    async function handleCreateMilestone(e) {
+        e.preventDefault();
+        if (!activeProjectId) return;
+        const amountUsd = parseInt(document.getElementById('msAmount').value, 10) || 0;
+        const res = await WareSotAPI.fetch(`/api/v1/projects/${activeProjectId}/milestones`, {
+            method: 'POST',
+            body: JSON.stringify({
+                title: document.getElementById('msTitle').value.trim(),
+                amount_cents: amountUsd * 100
+            })
+        });
+        WareSotAPI.showToast(res.message || 'Milestone created.', 'success');
+        setTimeout(() => window.location.href = `/projects/${activeProjectId}/milestones`, 300);
+    }
+
+    async function completeMilestone(msId) {
+        const res = await WareSotAPI.fetch(`/api/v1/milestones/${msId}/complete`, { method: 'POST' });
+        WareSotAPI.showToast(res.message || 'Milestone completed.', 'success');
+        setTimeout(() => window.location.href = `/projects/${activeProjectId || 1}/milestones`, 300);
+    }
+
     async function loadKanbanData() {
-        await WareSoftAPI.fetch('/api/kanban/tasks');
-        WareSoftAPI.showToast('Kanban board synced with backend API.', 'info');
+        const url = activeProjectId ? `/api/kanban/tasks?project_id=${activeProjectId}` : '/api/kanban/tasks';
+        await WareSotAPI.fetch(url);
+        WareSotAPI.showToast('Synchronized Kanban board with database.', 'info');
+        window.location.href = activeProjectId ? `/projects/${activeProjectId}/kanban` : '/projects?tab=kanban';
     }
 </script>
 {% endblock %}

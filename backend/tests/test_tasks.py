@@ -2,8 +2,8 @@
 
 
 def test_task_crud_kanban_board_and_sprint_sync(client, auth_factory):
-    _, pm_headers = auth_factory("pm@waresoft.dev", "project_manager")
-    _, dev_headers = auth_factory("dev@waresoft.dev", "developer")
+    _, pm_headers = auth_factory("pm@waresot.dev", "project_manager")
+    _, dev_headers = auth_factory("dev@waresot.dev", "developer")
     _, c1_headers = auth_factory("c1@acme.io", "client")
 
     c1_id = client.post(

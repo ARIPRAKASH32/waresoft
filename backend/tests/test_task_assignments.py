@@ -4,8 +4,8 @@ from backend.app.models.finance_alerts import Notification
 
 
 def test_task_assignments_notifications_and_conflicts(client, app, auth_factory):
-    _, pm_headers = auth_factory("pm@waresoft.dev", "project_manager", "PM Lead")
-    dev_id, dev_headers = auth_factory("dev@waresoft.dev", "developer", "Ari Prakash")
+    _, pm_headers = auth_factory("pm@waresot.dev", "project_manager", "PM Lead")
+    dev_id, dev_headers = auth_factory("dev@waresot.dev", "developer", "Ari Prakash")
     _, c1_headers = auth_factory("c1@acme.io", "client")
 
     c1_id = client.post(
@@ -57,7 +57,7 @@ def test_task_assignments_notifications_and_conflicts(client, app, auth_factory)
     # Assignment list & in-app notification created
     list_resp = client.get(f"/api/v1/tasks/{task['code']}/assignments", headers=dev_headers)
     assert list_resp.status_code == 200
-    assert list_resp.get_json()["data"]["assignments"][0]["assignee_email"] == "dev@waresoft.dev"
+    assert list_resp.get_json()["data"]["assignments"][0]["assignee_email"] == "dev@waresot.dev"
 
     with app.app_context():
         notif = Notification.query.filter_by(user_id=dev_id, category="task_assignment").first()

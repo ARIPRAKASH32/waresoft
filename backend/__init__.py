@@ -1,1 +1,1 @@
-"""WareSoft / DevNexus backend package."""
+"""WareSot / DevNexus backend package."""

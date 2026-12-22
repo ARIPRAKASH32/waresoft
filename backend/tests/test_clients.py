@@ -2,8 +2,8 @@
 
 
 def test_client_crud_filters_msa_and_ownership(client, auth_factory):
-    _, pm_headers = auth_factory("pm@waresoft.dev", "project_manager", "PM Lead")
-    _, dev_headers = auth_factory("dev@waresoft.dev", "developer", "Dev Member")
+    _, pm_headers = auth_factory("pm@waresot.dev", "project_manager", "PM Lead")
+    _, dev_headers = auth_factory("dev@waresot.dev", "developer", "Dev Member")
     c1_user_id, c1_headers = auth_factory("buyer1@fintech.io", "client", "Buyer One")
     c2_user_id, c2_headers = auth_factory("buyer2@health.io", "client", "Buyer Two")
 

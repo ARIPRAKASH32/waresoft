@@ -48,7 +48,7 @@ def auth_factory(app):
                 email=email.lower(),
                 password_hash=hash_password("TestSecret#2026"),
                 full_name=full_name,
-                organization_name="WareSoft QA",
+                organization_name="WareSot QA",
                 job_title=role_name.replace("_", " ").title(),
                 avatar_initials="TS",
                 is_active=True,

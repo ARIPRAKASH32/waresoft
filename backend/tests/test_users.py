@@ -2,8 +2,8 @@
 
 
 def test_user_directory_filtering_and_admin_crud(client, auth_factory):
-    _, admin_headers = auth_factory("admin@waresoft.dev", "admin", "Root Admin")
-    dev_id, dev_headers = auth_factory("alice@waresoft.dev", "developer", "Alice Dev")
+    _, admin_headers = auth_factory("admin@waresot.dev", "admin", "Root Admin")
+    dev_id, dev_headers = auth_factory("alice@waresot.dev", "developer", "Alice Dev")
     client_id, client_headers = auth_factory("client@acme.com", "client", "Acme Buyer")
 
     # Client cannot list all users (no users:read)
@@ -13,7 +13,7 @@ def test_user_directory_filtering_and_admin_crud(client, auth_factory):
     assert client.get(f"/api/v1/users/{dev_id}", headers=dev_headers).status_code == 200
     assert client.post(
         "/api/v1/users",
-        json={"email": "new@waresoft.dev", "password": "Password#1"},
+        json={"email": "new@waresot.dev", "password": "Password#1"},
         headers=dev_headers,
     ).status_code == 403
 
@@ -25,7 +25,7 @@ def test_user_directory_filtering_and_admin_crud(client, auth_factory):
     create_resp = client.post(
         "/api/v1/users",
         json={
-            "email": "bob.qa@waresoft.dev",
+            "email": "bob.qa@waresot.dev",
             "password": "QaPassword#2026",
             "full_name": "Bob QA",
             "roles": ["qa_engineer"],
@@ -40,7 +40,7 @@ def test_user_directory_filtering_and_admin_crud(client, auth_factory):
     search_resp = client.get("/api/v1/users?q=Bob&role=qa_engineer", headers=admin_headers)
     assert search_resp.status_code == 200
     assert search_resp.get_json()["meta"]["total"] == 1
-    assert search_resp.get_json()["data"]["users"][0]["email"] == "bob.qa@waresoft.dev"
+    assert search_resp.get_json()["data"]["users"][0]["email"] == "bob.qa@waresot.dev"
 
     # Assign and revoke secondary role
     assign_resp = client.post(

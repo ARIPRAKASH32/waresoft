@@ -11,10 +11,10 @@ def test_security_headers_cors_and_csrf_enforcement(app, auth_factory):
     app.config["ENFORCE_CSRF_TOKEN"] = True
     c = app.test_client()
 
-    _, _ = auth_factory("sec@waresoft.dev", "developer", "Sec Dev")
+    _, _ = auth_factory("sec@waresot.dev", "developer", "Sec Dev")
     c.post(
         "/api/v1/auth/login",
-        json={"email": "sec@waresoft.dev", "password": "TestSecret#2026"},
+        json={"email": "sec@waresot.dev", "password": "TestSecret#2026"},
     )
 
     # Security response headers & allowlisted CORS
@@ -53,12 +53,12 @@ def test_security_headers_cors_and_csrf_enforcement(app, auth_factory):
 def test_full_end_to_end_delivery_lifecycle(client, app, auth_factory):
     app.config["GITHUB_WEBHOOK_SECRET"] = "e2e_whsec_test_key"
 
-    _, admin_headers = auth_factory("admin@waresoft.dev", "admin", "Root Admin")
-    _, pm_headers = auth_factory("pm@waresoft.dev", "project_manager", "Lead PM")
-    dev_id, dev_headers = auth_factory("dev@waresoft.dev", "developer", "Datcha Dev")
-    _, qa_headers = auth_factory("qa@waresoft.dev", "qa_engineer", "QA Lead")
-    _, devops_headers = auth_factory("devops@waresoft.dev", "devops", "SRE Lead")
-    _, finance_headers = auth_factory("fin@waresoft.dev", "finance", "Finance Controller")
+    _, admin_headers = auth_factory("admin@waresot.dev", "admin", "Root Admin")
+    _, pm_headers = auth_factory("pm@waresot.dev", "project_manager", "Lead PM")
+    dev_id, dev_headers = auth_factory("dev@waresot.dev", "developer", "Datcha Dev")
+    _, qa_headers = auth_factory("qa@waresot.dev", "qa_engineer", "QA Lead")
+    _, devops_headers = auth_factory("devops@waresot.dev", "devops", "SRE Lead")
+    _, finance_headers = auth_factory("fin@waresot.dev", "finance", "Finance Controller")
     c_uid, client_headers = auth_factory("cto@enterprise.io", "client", "Enterprise CTO")
 
     # 1. Client onboarding & MSA

@@ -1,4 +1,4 @@
-"""WSGI and local development runner for WareSoft backend."""
+"""WSGI and local development runner for WareSot backend."""
 
 import os
 import sys

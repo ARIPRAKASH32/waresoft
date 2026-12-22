@@ -2,71 +2,85 @@
 
 {% block content %}
 <div class="content-container py-5 d-flex align-items-center justify-content-center" style="min-height: calc(100vh - 160px);">
-    <div class="ws-card p-4 p-md-5" style="width: 100%; max-width: 460px;">
+    <div class="ws-card p-4 p-md-5" style="width: 100%; max-width: 480px;">
+        {% if is_authenticated %}
+        <div class="p-3 mb-4 ws-surface-subtle d-flex flex-column gap-2">
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="ws-eyebrow mb-0">Active Session</span>
+                <span class="ws-pill ws-pill-success">Signed In</span>
+            </div>
+            <div class="small ws-text-ink fw-semibold">{{ current_user.name }} &middot; {{ current_user.email }}</div>
+            <div class="d-flex gap-2 pt-1">
+                <a href="{{ '/client' if current_user.roles == ['client'] else '/projects' }}" class="ws-btn ws-btn-primary ws-btn-sm flex-grow-1">Open Console</a>
+                <button type="button" class="ws-btn ws-btn-secondary ws-btn-sm" onclick="WareSotAPI.logout()">Sign Out</button>
+            </div>
+        </div>
+        {% endif %}
+
         <div class="text-center mb-4">
             <h2 id="portalHeading" class="ws-text-ink fs-4 fw-semibold mb-1">
-                {% if active_tab == 'register' %}Create WareSoft Account{% elif active_tab == 'forgot' %}Forgot Password{% else %}WareSoft Identity Portal{% endif %}
+                {% if active_tab == 'register' %}Create WareSot Account{% elif active_tab == 'forgot' %}Reset Password{% else %}WareSot Identity Portal{% endif %}
             </h2>
             <p id="portalSubheading" class="ws-text-secondary small m-0">
-                {% if active_tab == 'register' %}Create your workspace credentials across WareSoft{% elif active_tab == 'forgot' %}Enter your verified email to receive a reset link{% else %}Sign in to access WareSoft workspaces{% endif %}
+                {% if active_tab == 'register' %}Register your organization credentials on WareSot{% elif active_tab == 'forgot' %}Verify your email and set a new password{% else %}Sign in to access WareSot software workspaces{% endif %}
             </p>
         </div>
 
-        <!-- Sign In Form (contains Forgot Password & Sign Up links) -->
+        <!-- Sign In Form -->
         <form id="auth-login" class="auth-pane {% if active_tab|default('login') != 'login' %}d-none{% endif %}" onsubmit="handleLoginSubmit(event)">
+            <div id="loginError" class="alert alert-danger py-2 px-3 small d-none" role="alert"></div>
             <div class="ws-form-group">
                 <label class="ws-label" for="loginEmail">Work Email</label>
-                <input type="email" class="ws-input" id="loginEmail" placeholder="name@company.com" required value="ariprakash32@gmail.com">
+                <input type="email" class="ws-input" id="loginEmail" name="email" placeholder="name@company.com" autocomplete="email" required>
             </div>
             <div class="ws-form-group">
                 <label class="ws-label" for="loginPassword">Password</label>
-                <input type="password" class="ws-input" id="loginPassword" placeholder="••••••••••••" required value="password123">
+                <input type="password" class="ws-input" id="loginPassword" name="password" placeholder="Enter your password" autocomplete="current-password" required>
             </div>
             <div class="d-flex justify-content-between align-items-center mb-4 small">
-                <label class="form-check m-0">
-                    <input class="form-check-input" type="checkbox" checked>
-                    <span class="form-check-label ws-text-secondary">Keep session 30d</span>
-                </label>
+                <span class="ws-text-muted">Role-enforced session</span>
                 <button type="button" class="btn btn-link p-0 small fw-medium text-decoration-none ws-text-blue" onclick="switchAuthTab('forgot')">Forgot password?</button>
             </div>
-            <button type="submit" class="ws-btn ws-btn-primary w-100" id="loginSubmitBtn">Sign In to Console</button>
+            <button type="submit" class="ws-btn ws-btn-primary w-100" id="loginSubmitBtn">Sign In</button>
 
             <div class="text-center mt-4 pt-3 border-top small ws-text-secondary" style="border-color: var(--ws-border-quiet) !important;">
-                New to WareSoft?
+                New to WareSot?
                 <button type="button" class="btn btn-link p-0 ms-1 small fw-semibold text-decoration-none ws-text-blue" onclick="switchAuthTab('register')">Sign up</button>
             </div>
         </form>
 
         <!-- Sign Up Form -->
         <form id="auth-register" class="auth-pane {% if active_tab != 'register' %}d-none{% endif %}" onsubmit="handleRegisterSubmit(event)">
+            <div id="regError" class="alert alert-danger py-2 px-3 small d-none" role="alert"></div>
             <div class="row g-3 mb-3">
                 <div class="col-6">
-                    <label class="ws-label">Full Name</label>
-                    <input type="text" class="ws-input" placeholder="Ari Prakash" required>
+                    <label class="ws-label" for="regFullName">Full Name</label>
+                    <input type="text" class="ws-input" id="regFullName" placeholder="Full name" required>
                 </div>
                 <div class="col-6">
-                    <label class="ws-label">Organization</label>
-                    <input type="text" class="ws-input" placeholder="Acme Inc." required>
+                    <label class="ws-label" for="regOrg">Organization</label>
+                    <input type="text" class="ws-input" id="regOrg" placeholder="Company name" required>
                 </div>
                 <div class="col-12">
-                    <label class="ws-label">Corporate Email</label>
-                    <input type="email" class="ws-input" placeholder="ari@acme.com" required>
+                    <label class="ws-label" for="regEmail">Work Email</label>
+                    <input type="email" class="ws-input" id="regEmail" placeholder="name@company.com" autocomplete="email" required>
                 </div>
                 <div class="col-6">
-                    <label class="ws-label">Role</label>
-                    <select class="ws-select">
-                        <option value="client">Client</option>
+                    <label class="ws-label" for="regRole">Role</label>
+                    <select class="ws-select" id="regRole">
+                        <option value="client">Client Buyer</option>
                         <option value="developer" selected>Developer</option>
-                        <option value="qa">QA Lead</option>
-                        <option value="admin">Admin</option>
+                        <option value="qa_engineer">QA Engineer</option>
+                        <option value="project_manager">Project Manager</option>
+                        <option value="devops">DevOps / SRE</option>
                     </select>
                 </div>
                 <div class="col-6">
-                    <label class="ws-label">Password</label>
-                    <input type="password" class="ws-input" placeholder="Min. 8 chars" required minlength="8">
+                    <label class="ws-label" for="regPassword">Password</label>
+                    <input type="password" class="ws-input" id="regPassword" placeholder="Min. 8 chars" autocomplete="new-password" required minlength="8">
                 </div>
             </div>
-            <button type="submit" class="ws-btn ws-btn-primary w-100" id="regSubmitBtn">Sign Up</button>
+            <button type="submit" class="ws-btn ws-btn-primary w-100" id="regSubmitBtn">Sign Up &amp; Enter Console</button>
 
             <div class="text-center mt-4 pt-3 border-top small ws-text-secondary" style="border-color: var(--ws-border-quiet) !important;">
                 Already have an account?
@@ -74,19 +88,35 @@
             </div>
         </form>
 
-        <!-- Forgot Password Form -->
-        <form id="auth-forgot" class="auth-pane {% if active_tab != 'forgot' %}d-none{% endif %}" onsubmit="handleForgotSubmit(event)">
-            <div class="ws-form-group mb-4">
-                <label class="ws-label">Verified Email Address</label>
-                <input type="email" class="ws-input" placeholder="name@company.com" required>
-            </div>
-            <button type="submit" class="ws-btn ws-btn-primary w-100" id="resetSubmitBtn">Send Reset Link</button>
+        <!-- Forgot & Reset Password Flow -->
+        <div id="auth-forgot" class="auth-pane {% if active_tab != 'forgot' %}d-none{% endif %}">
+            <form id="forgotStep1Form" onsubmit="handleForgotSubmit(event)">
+                <div id="forgotError" class="alert alert-danger py-2 px-3 small d-none" role="alert"></div>
+                <div class="ws-form-group mb-4">
+                    <label class="ws-label" for="forgotEmail">Account Email Address</label>
+                    <input type="email" class="ws-input" id="forgotEmail" placeholder="name@company.com" required>
+                </div>
+                <button type="submit" class="ws-btn ws-btn-primary w-100" id="resetSubmitBtn">Request Reset Token</button>
+            </form>
+
+            <form id="forgotStep2Form" class="d-none mt-4 pt-3 border-top" style="border-color: var(--ws-border-quiet) !important;" onsubmit="handleResetComplete(event)">
+                <div id="resetDevNote" class="p-2 px-3 mb-3 ws-surface-subtle small d-none"></div>
+                <div class="ws-form-group mb-3">
+                    <label class="ws-label" for="resetTokenInput">Reset Token</label>
+                    <input type="text" class="ws-input" id="resetTokenInput" placeholder="Paste recovery token" required>
+                </div>
+                <div class="ws-form-group mb-3">
+                    <label class="ws-label" for="resetNewPassword">New Password</label>
+                    <input type="password" class="ws-input" id="resetNewPassword" placeholder="Min. 8 chars" required minlength="8">
+                </div>
+                <button type="submit" class="ws-btn ws-btn-navy w-100" id="completeResetBtn">Update Password</button>
+            </form>
 
             <div class="text-center mt-4 pt-3 border-top small ws-text-secondary" style="border-color: var(--ws-border-quiet) !important;">
                 Remembered your password?
                 <button type="button" class="btn btn-link p-0 ms-1 small fw-semibold text-decoration-none ws-text-blue" onclick="switchAuthTab('login')">Back to Sign In</button>
             </div>
-        </form>
+        </div>
     </div>
 </div>
 {% endblock %}
@@ -94,10 +124,25 @@
 {% block scripts %}
 <script>
     const portalMeta = {
-        login: ['WareSoft Identity Portal', 'Sign in to access WareSoft workspaces'],
-        register: ['Create WareSoft Account', 'Create your workspace credentials across WareSoft'],
-        forgot: ['Forgot Password', 'Enter your verified email to receive a reset link']
+        login: ['WareSot Identity Portal', 'Sign in to access WareSot software workspaces'],
+        register: ['Create WareSot Account', 'Register your organization credentials on WareSot'],
+        forgot: ['Reset Password', 'Verify your email and set a new password']
     };
+
+    function resolveNextUrl() {
+        const params = new URLSearchParams(window.location.search);
+        const paramNext = params.get('next') || '{{ next_url|default("") }}';
+        if (paramNext && paramNext.startsWith('/') && !paramNext.startsWith('//')) return paramNext;
+        try {
+            if (document.referrer) {
+                const ref = new URL(document.referrer);
+                if (ref.origin === window.location.origin && !['/auth', '/login', '/register', '/forgot-password', '/'].includes(ref.pathname)) {
+                    return ref.pathname + ref.search;
+                }
+            }
+        } catch {}
+        return '';
+    }
 
     function switchAuthTab(tab) {
         document.querySelectorAll('.auth-pane').forEach(p => p.classList.add('d-none'));
@@ -108,28 +153,96 @@
         document.getElementById('portalSubheading').textContent = meta[1];
     }
 
+    function showFormError(elId, msg) {
+        const box = document.getElementById(elId);
+        if (!box) return;
+        box.textContent = msg;
+        box.classList.remove('d-none');
+    }
+
+    function clearFormError(elId) {
+        const box = document.getElementById(elId);
+        if (box) box.classList.add('d-none');
+    }
+
     async function handleLoginSubmit(e) {
         e.preventDefault();
+        clearFormError('loginError');
         const btn = document.getElementById('loginSubmitBtn');
         btn.disabled = true;
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Authenticating...';
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Signing in...';
         try {
-            await WareSoftAPI.login(document.getElementById('loginEmail').value, document.getElementById('loginPassword').value);
+            await WareSotAPI.login(
+                document.getElementById('loginEmail').value.trim(),
+                document.getElementById('loginPassword').value,
+                resolveNextUrl()
+            );
         } catch (err) {
+            showFormError('loginError', err.message || 'Invalid credentials');
             btn.disabled = false;
-            btn.innerHTML = 'Sign In to Console';
+            btn.textContent = 'Sign In';
         }
     }
 
-    function handleRegisterSubmit(e) {
+    async function handleRegisterSubmit(e) {
         e.preventDefault();
-        WareSoftAPI.showToast('Account created. Switching to Sign In...', 'success');
-        switchAuthTab('login');
+        clearFormError('regError');
+        const btn = document.getElementById('regSubmitBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Creating account...';
+        try {
+            await WareSotAPI.register({
+                full_name: document.getElementById('regFullName').value.trim(),
+                organization_name: document.getElementById('regOrg').value.trim(),
+                email: document.getElementById('regEmail').value.trim(),
+                role: document.getElementById('regRole').value,
+                password: document.getElementById('regPassword').value
+            }, resolveNextUrl());
+        } catch (err) {
+            showFormError('regError', err.message || 'Unable to create account');
+            btn.disabled = false;
+            btn.innerHTML = 'Sign Up &amp; Enter Console';
+        }
     }
 
-    function handleForgotSubmit(e) {
+    async function handleForgotSubmit(e) {
         e.preventDefault();
-        WareSoftAPI.showToast('Password reset link sent.', 'success');
+        clearFormError('forgotError');
+        const btn = document.getElementById('resetSubmitBtn');
+        btn.disabled = true;
+        try {
+            const res = await WareSotAPI.forgotPassword(document.getElementById('forgotEmail').value.trim());
+            WareSotAPI.showToast(res.message || 'Reset instructions processed.', 'info');
+            document.getElementById('forgotStep2Form').classList.remove('d-none');
+            const preview = res && res.data && res.data.dev_reset_token;
+            if (preview) {
+                document.getElementById('resetTokenInput').value = preview;
+                const note = document.getElementById('resetDevNote');
+                note.textContent = 'Dev token issued: ' + preview;
+                note.classList.remove('d-none');
+            }
+        } catch (err) {
+            showFormError('forgotError', err.message || 'Request failed');
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    async function handleResetComplete(e) {
+        e.preventDefault();
+        const btn = document.getElementById('completeResetBtn');
+        btn.disabled = true;
+        try {
+            await WareSotAPI.resetPassword(
+                document.getElementById('resetTokenInput').value.trim(),
+                document.getElementById('resetNewPassword').value
+            );
+            WareSotAPI.showToast('Password updated. Sign in with your new password.', 'success');
+            document.getElementById('loginEmail').value = document.getElementById('forgotEmail').value.trim();
+            switchAuthTab('login');
+        } finally {
+            btn.disabled = false;
+        }
     }
 </script>
 {% endblock %}

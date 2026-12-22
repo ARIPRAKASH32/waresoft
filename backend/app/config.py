@@ -1,4 +1,4 @@
-"""Application configuration and environment loading for WareSoft / DevNexus."""
+"""Application configuration and environment loading for WareSot / DevNexus."""
 
 from datetime import timedelta
 import os
@@ -13,24 +13,24 @@ REPO_ROOT = os.path.abspath(os.path.join(BACKEND_DIR, ".."))
 load_dotenv(os.path.join(REPO_ROOT, ".env"), override=False)
 load_dotenv(os.path.join(BACKEND_DIR, ".env"), override=False)
 
-DEFAULT_DEV_SECRET = "dev-insecure-waresoft-change-me"
+DEFAULT_DEV_SECRET = "dev-insecure-waresot-change-me"
 
 
 def build_mysql_uri(env: dict | None = None) -> str:
     """Build a safe MySQL + PyMySQL SQLAlchemy URI from environment variables."""
     src = env if env is not None else os.environ
-    user = quote_plus(src.get("MYSQL_USER", "waresoft_user"))
+    user = quote_plus(src.get("MYSQL_USER", "waresot_user"))
     password = quote_plus(src.get("MYSQL_PASSWORD", ""))
     host = src.get("MYSQL_HOST", "127.0.0.1")
     port = src.get("MYSQL_PORT", "3306")
-    database = src.get("MYSQL_DATABASE", "waresoft_db")
+    database = src.get("MYSQL_DATABASE", "waresot_db")
     return f"mysql+pymysql://{user}:{password}@{host}:{port}/{database}?charset=utf8mb4"
 
 
 class BaseConfig:
     """Base configuration shared across all environments."""
 
-    APP_NAME = "WareSoft"
+    APP_NAME = "WareSot"
     API_VERSION = "v1"
     SECRET_KEY = os.environ.get("SECRET_KEY", DEFAULT_DEV_SECRET)
     JSON_SORT_KEYS = False
@@ -40,7 +40,7 @@ class BaseConfig:
     MAX_CONTENT_LENGTH = int(os.environ.get("MAX_CONTENT_LENGTH_BYTES", 10 * 1024 * 1024))
     ALLOWED_UPLOAD_EXTENSIONS = {"pdf", "png", "jpg", "jpeg", "docx", "md", "txt", "csv", "json"}
 
-    SESSION_COOKIE_NAME = "waresoft_session"
+    SESSION_COOKIE_NAME = "waresot_session"
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = False
@@ -53,7 +53,7 @@ class BaseConfig:
     MAIL_PORT = int(os.environ.get("MAIL_PORT", 587))
     MAIL_USERNAME = os.environ.get("MAIL_USERNAME", "")
     MAIL_PASSWORD = os.environ.get("MAIL_PASSWORD", "")
-    MAIL_SENDER = os.environ.get("MAIL_SENDER", "noreply@waresoft.dev")
+    MAIL_SENDER = os.environ.get("MAIL_SENDER", "noreply@waresot.dev")
 
     RATELIMIT_ENABLED = True
     RATELIMIT_HEADERS_ENABLED = True
@@ -73,7 +73,7 @@ class DevelopmentConfig(BaseConfig):
     DEBUG = True
     TESTING = False
     SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL") or (
-        f"sqlite:///{os.path.join(BACKEND_DIR, 'waresoft_dev.db')}"
+        f"sqlite:///{os.path.join(BACKEND_DIR, 'waresot_dev.db')}"
     )
 
 

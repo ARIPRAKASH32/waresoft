@@ -2,9 +2,9 @@
 
 
 def test_analytics_overview_velocity_finance_and_audit_logs(client, auth_factory):
-    _, pm_headers = auth_factory("pm@waresoft.dev", "project_manager")
-    _, finance_headers = auth_factory("finance@waresoft.dev", "finance")
-    _, dev_headers = auth_factory("dev@waresoft.dev", "developer")
+    _, pm_headers = auth_factory("pm@waresot.dev", "project_manager")
+    _, finance_headers = auth_factory("finance@waresot.dev", "finance")
+    _, dev_headers = auth_factory("dev@waresot.dev", "developer")
     _, c1_headers = auth_factory("c1@acme.io", "client")
 
     # Populate client -> project -> sprint -> task -> invoice -> payment

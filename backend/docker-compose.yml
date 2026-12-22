@@ -1,18 +1,18 @@
 services:
   db:
     image: mysql:8.0
-    container_name: waresoft-mysql
+    container_name: waresot-mysql
     restart: unless-stopped
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     environment:
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-waresoft_db}
-      MYSQL_USER: ${MYSQL_USER:-waresoft_user}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-waresot_db}
+      MYSQL_USER: ${MYSQL_USER:-waresot_user}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-change_me_db_password}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change_me_root_password}
     ports:
       - "3306:3306"
     volumes:
-      - waresoft_mysql_data:/var/lib/mysql
+      - waresot_mysql_data:/var/lib/mysql
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD || exit 1"]
       interval: 10s
@@ -23,7 +23,7 @@ services:
     build:
       context: ..
       dockerfile: backend/Dockerfile
-    container_name: waresoft-backend
+    container_name: waresot-backend
     restart: unless-stopped
     depends_on:
       db:
@@ -34,9 +34,9 @@ services:
       SECRET_KEY: ${SECRET_KEY:-replace_with_32_char_production_secret}
       MYSQL_HOST: db
       MYSQL_PORT: "3306"
-      MYSQL_USER: ${MYSQL_USER:-waresoft_user}
+      MYSQL_USER: ${MYSQL_USER:-waresot_user}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-change_me_db_password}
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-waresoft_db}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-waresot_db}
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
       GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:-}
@@ -44,12 +44,12 @@ services:
     ports:
       - "5000:5000"
     volumes:
-      - waresoft_uploads:/app/backend/uploads
+      - waresot_uploads:/app/backend/uploads
     command: >
       sh -c "flask --app backend/run.py db upgrade &&
              flask --app backend/run.py seed-rbac &&
              gunicorn --bind 0.0.0.0:5000 --workers 4 --timeout 60 backend.run:app"
 
 volumes:
-  waresoft_mysql_data:
-  waresoft_uploads:
+  waresot_mysql_data:
+  waresot_uploads:

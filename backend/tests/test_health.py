@@ -12,4 +12,4 @@ def test_health_endpoint():
     payload = resp.get_json()
     assert payload["success"] is True
     assert payload["data"]["status"] == "ok"
-    assert payload["data"]["service"] == "waresoft-backend"
+    assert payload["data"]["service"] == "waresot-backend"

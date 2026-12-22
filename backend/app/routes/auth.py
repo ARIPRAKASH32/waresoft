@@ -45,7 +45,19 @@ def resolve_authenticated_user() -> User | None:
     return None
 
 
+def _resolve_login_redirect(user: User, next_raw: str | None) -> str:
+    """Resolve safe relative redirect target after authentication."""
+    if isinstance(next_raw, str):
+        candidate = next_raw.strip()
+        if candidate.startswith("/") and not candidate.startswith("//") and candidate not in {"/auth", "/login", "/register", "/forgot-password"}:
+            return candidate
+    if set(user.role_names) == {"client"}:
+        return "/client"
+    return "/projects"
+
+
 @auth_bp.post("/api/v1/auth/register")
+@auth_bp.post("/api/auth/register")
 @limiter.limit("10 per minute")
 def api_register():
     try:
@@ -64,10 +76,11 @@ def api_v1_login():
         data = get_json_body()
         require_fields(data, ["email", "password"])
         user, token = authenticate_user(data["email"], data["password"])
+        redirect_url = _resolve_login_redirect(user, data.get("next"))
         return ok(
             {"user": user.to_dict(), "token": token},
             message="Authentication successful.",
-            redirect="/projects",
+            redirect=redirect_url,
             status=200,
         )
     except ValidationError as exc:
@@ -80,27 +93,15 @@ def api_v1_login():
 def api_legacy_login():
     try:
         data = get_json_body()
-        email = (data.get("email") or "").strip()
-        password = data.get("password")
-        if password is not None or not current_app.config.get("ALLOW_LEGACY_DEMO_LOGIN", False):
-            require_fields(data, ["email", "password"])
-            user, token = authenticate_user(data["email"], data["password"])
-            return ok(
-                {"user": user.to_dict(), "token": token},
-                message="Authentication successful.",
-                redirect="/projects",
-                status=200,
-            )
-        if not email:
-            return err("BAD_REQUEST", "Invalid credentials provided", 400)
-        session["user"] = {
-            "name": email.split("@")[0].capitalize(),
-            "email": email,
-            "role": "Engineering Lead",
-            "avatar": email[0:2].upper(),
-            "active_project": "WareSoft Core",
-        }
-        return ok({"email": email}, redirect="/projects", status=200)
+        require_fields(data, ["email", "password"])
+        user, token = authenticate_user(data["email"], data["password"])
+        redirect_url = _resolve_login_redirect(user, data.get("next"))
+        return ok(
+            {"user": user.to_dict(), "token": token},
+            message="Authentication successful.",
+            redirect=redirect_url,
+            status=200,
+        )
     except ValidationError as exc:
         code = "UNAUTHORIZED" if exc.status == 401 else "FORBIDDEN" if exc.status == 403 else "BAD_REQUEST"
         return err(code, exc.message, exc.status, exc.details)
@@ -128,6 +129,7 @@ def api_me():
 
 
 @auth_bp.post("/api/v1/auth/forgot-password")
+@auth_bp.post("/api/auth/forgot-password")
 @limiter.limit("10 per minute")
 def api_forgot_password():
     try:
@@ -137,12 +139,20 @@ def api_forgot_password():
         payload = {"accepted": True}
         if current_app.config.get("TESTING") and token:
             payload["reset_token"] = token
+        elif (
+            token
+            and current_app.config.get("ENV_NAME") == "development"
+            and current_app.config.get("DEBUG")
+            and not current_app.config.get("MAIL_USERNAME")
+        ):
+            payload["dev_reset_token"] = token
         return ok(payload, message="If that email exists, reset instructions have been sent.")
     except ValidationError as exc:
         return err("VALIDATION_ERROR", exc.message, exc.status, exc.details)
 
 
 @auth_bp.post("/api/v1/auth/reset-password")
+@auth_bp.post("/api/auth/reset-password")
 @limiter.limit("10 per minute")
 def api_reset_password():
     try:

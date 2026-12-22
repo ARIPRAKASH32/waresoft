@@ -2,8 +2,8 @@
 
 
 def test_requirements_crud_filtering_and_scoping(client, auth_factory):
-    _, pm_headers = auth_factory("pm@waresoft.dev", "project_manager", "PM Lead")
-    _, qa_headers = auth_factory("qa@waresoft.dev", "qa_engineer", "QA Lead")
+    _, pm_headers = auth_factory("pm@waresot.dev", "project_manager", "PM Lead")
+    _, qa_headers = auth_factory("qa@waresot.dev", "qa_engineer", "QA Lead")
     _, c1_headers = auth_factory("client1@acme.io", "client", "Acme Stakeholder")
     _, c2_headers = auth_factory("client2@beta.io", "client", "Beta Stakeholder")
 
@@ -29,10 +29,10 @@ def test_requirements_crud_filtering_and_scoping(client, auth_factory):
     create2 = client.post(
         "/api/v1/requirements",
         json={
-            "title": "Logistics IoT Telemetry Hub",
+            "title": "Multi-Tenant SaaS Analytics Hub",
             "category": "cloud_migration",
             "priority": "medium",
-            "overview": "Migrate real-time fleet telemetry ingestion pipelines to managed event streams.",
+            "overview": "Migrate analytics web dashboards and billing pipelines to managed cloud software streams.",
         },
         headers=c2_headers,
     )

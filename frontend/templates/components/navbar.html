@@ -2,85 +2,72 @@
 {% set is_auth_page = request.path in ['/auth', '/login', '/register', '/forgot-password'] %}
 
 {% if is_public %}
-<!-- Juspay-Style Dark Navy (#0B1020) Floating Pill Header -->
+<!-- Public Header -->
 <header class="ws-header-floating-wrap">
     <div class="ws-header-pill">
-        <!-- Left: Crisp Mark + White Wordmark -->
         <div class="d-flex align-items-center gap-2">
             <button class="ws-mobile-toggle d-lg-none" id="sidebarToggle" aria-label="Toggle navigation">
                 <i class="bi bi-list fs-5"></i>
             </button>
             <a href="/" class="ws-brand-link">
                 <span class="ws-brand-icon">
-                    <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect width="28" height="28" rx="7" fill="#3B82F6" fill-opacity="0.18"/>
-                        <path d="M6.5 9.5L10.2 18.5L14 11.2L17.8 18.5L21.5 9.5" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-                        <circle cx="14" cy="11.2" r="2" fill="#06B6D4"/>
-                        <circle cx="10.2" cy="18.5" r="1.4" fill="#3B82F6"/>
-                        <circle cx="17.8" cy="18.5" r="1.4" fill="#3B82F6"/>
-                    </svg>
+                    <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="WareSot Logo" width="26" height="26" style="display: block;">
                 </span>
                 <span class="ws-brand-text" style="letter-spacing: -0.02em;">{{ app_name }}</span>
             </a>
         </div>
 
-        <!-- Center: 4 Clean Links with Interactive Dropdowns -->
         <nav class="d-none d-lg-flex align-items-center gap-4">
             <div class="dropdown">
                 <button class="ws-pill-nav-link" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    Products <i class="bi bi-chevron-down" style="font-size: 10px; color: #94A3B8;"></i>
+                    Workspaces <i class="bi bi-chevron-down" style="font-size: 10px; color: #6B7487;"></i>
                 </button>
                 <ul class="dropdown-menu ws-dropdown-menu mt-2">
                     <li><a class="dropdown-item" href="/client"><i class="bi bi-building"></i><span>Client &amp; Commercial</span></a></li>
                     <li><a class="dropdown-item" href="/projects"><i class="bi bi-kanban"></i><span>Projects &amp; Sprint Kanban</span></a></li>
                     <li><a class="dropdown-item" href="/developer"><i class="bi bi-terminal"></i><span>Engineering &amp; QA</span></a></li>
-                    <li><a class="dropdown-item" href="/operations"><i class="bi bi-cloud-check"></i><span>Cloud Ops &amp; Escrow</span></a></li>
+                    <li><a class="dropdown-item" href="/operations"><i class="bi bi-cloud-check"></i><span>Cloud Ops &amp; Billing</span></a></li>
+                    <li><a class="dropdown-item" href="/admin"><i class="bi bi-shield-check"></i><span>Command &amp; Analytics</span></a></li>
                 </ul>
             </div>
 
-            <div class="dropdown">
-                <button class="ws-pill-nav-link" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    Resources <i class="bi bi-chevron-down" style="font-size: 10px; color: #94A3B8;"></i>
-                </button>
-                <ul class="dropdown-menu ws-dropdown-menu mt-2">
-                    <li><a class="dropdown-item" href="/#solutions"><i class="bi bi-layers"></i><span>Architecture Overview</span></a></li>
-                    <li><a class="dropdown-item" href="/#developers"><i class="bi bi-braces"></i><span>WareSoft API Explorer</span></a></li>
-                    <li><a class="dropdown-item" href="/operations?tab=releases"><i class="bi bi-tag"></i><span>Release Changelogs</span></a></li>
-                </ul>
-            </div>
-
-            <a href="/#developers" class="ws-pill-nav-link">Integrations</a>
-
-            <div class="dropdown">
-                <button class="ws-pill-nav-link" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    Company <i class="bi bi-chevron-down" style="font-size: 10px; color: #94A3B8;"></i>
-                </button>
-                <ul class="dropdown-menu ws-dropdown-menu mt-2">
-                    <li><a class="dropdown-item" href="/admin"><i class="bi bi-shield-check"></i><span>Executive Command</span></a></li>
-                    <li><a class="dropdown-item" href="/projects"><i class="bi bi-grid-1x2"></i><span>Workspaces Console</span></a></li>
-                    <li><a class="dropdown-item" href="/auth"><i class="bi bi-box-arrow-in-right"></i><span>Sign In / Portal</span></a></li>
-                </ul>
-            </div>
+            <a href="/#solutions" class="ws-pill-nav-link">Portfolio</a>
+            <a href="/#developers" class="ws-pill-nav-link">API Explorer</a>
+            <a href="/operations?tab=releases" class="ws-pill-nav-link">Releases</a>
         </nav>
 
-        <!-- Right: Region/Cluster Pill + Login / Sign Up + Contact CTA -->
         <div class="d-flex align-items-center gap-2 gap-md-3">
-            <div class="dropdown d-none d-xl-block">
-                <button class="ws-region-pill" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="regionSelectorBtn">
-                    <i class="bi bi-globe2" style="color: #06B6D4; font-size: 13px;"></i>
-                    <span id="activeRegionLabel">India</span>
-                    <i class="bi bi-chevron-down" style="font-size: 10px; color: #94A3B8;"></i>
+            {% if is_authenticated %}
+            <a href="/projects" class="ws-btn ws-btn-secondary ws-btn-sm d-none d-sm-inline-flex">Console</a>
+            <div class="dropdown">
+                <button class="ws-user-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
+                    <span class="ws-user-avatar">
+                        {{ current_user.avatar }}
+                        <span class="ws-user-status-dot"></span>
+                    </span>
+                    <span class="ws-user-meta d-none d-xl-flex">
+                        <span class="ws-user-name text-truncate">{{ current_user.name }}</span>
+                        <span class="ws-user-role text-truncate">{{ current_user.role }}</span>
+                    </span>
+                    <i class="bi bi-chevron-down ws-user-chevron"></i>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end ws-dropdown-menu mt-2">
-                    <li><button class="dropdown-item" type="button" onclick="selectClusterRegion('India', 'ap-south-1')"><i class="bi bi-geo-alt"></i><span>India (ap-south-1)</span></button></li>
-                    <li><button class="dropdown-item" type="button" onclick="selectClusterRegion('Global', 'us-east-1')"><i class="bi bi-globe"></i><span>Global (us-east-1)</span></button></li>
+                    <li class="px-2 py-2 mb-1 border-bottom" style="border-color: var(--ws-border-quiet) !important;">
+                        <div class="small fw-semibold ws-text-ink text-truncate">{{ current_user.name }}</div>
+                        <div class="ws-text-muted text-truncate" style="font-size: 11px;">{{ current_user.email }}</div>
+                    </li>
+                    <li><a class="dropdown-item" href="/projects"><i class="bi bi-kanban"></i><span>Open Console</span></a></li>
+                    <li><a class="dropdown-item" href="/account"><i class="bi bi-person"></i><span>Account &amp; Alerts</span></a></li>
+                    <li><a class="dropdown-item" href="/auth"><i class="bi bi-arrow-left-right"></i><span>Switch Account</span></a></li>
                     <li><hr class="dropdown-divider my-1" style="border-color: var(--ws-border-quiet);"></li>
-                    <li><a class="dropdown-item fw-semibold" href="/projects"><i class="bi bi-kanban"></i><span>Open Console</span></a></li>
+                    <li><button class="dropdown-item" onclick="WareSotAPI.logout()"><i class="bi bi-box-arrow-right"></i><span>Sign Out</span></button></li>
                 </ul>
             </div>
-
-            {% if not is_auth_page %}
-            <a href="/auth" class="ws-btn ws-btn-primary ws-btn-sm">Sign In</a>
+            {% else %}
+                {% if not is_auth_page %}
+                <a href="/auth?tab=register" class="ws-btn ws-btn-secondary ws-btn-sm d-none d-sm-inline-flex">Sign Up</a>
+                <a href="/auth" class="ws-btn ws-btn-primary ws-btn-sm">Sign In</a>
+                {% endif %}
             {% endif %}
 
             <a href="/#contact" class="ws-contact-cta d-none d-lg-inline-flex">
@@ -91,7 +78,7 @@
 </header>
 
 {% else %}
-<!-- Dashboard Floating Pill Header (Matched Across All Console Pages) -->
+<!-- Console Header -->
 <header class="ws-header-floating-wrap">
     <div class="ws-header-pill ws-header-pill-console">
         <div class="ws-brand-cluster">
@@ -100,13 +87,7 @@
             </button>
             <a href="/" class="ws-brand-link">
                 <span class="ws-brand-icon">
-                    <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect width="28" height="28" rx="7" fill="#3B82F6" fill-opacity="0.18"/>
-                        <path d="M6.5 9.5L10.2 18.5L14 11.2L17.8 18.5L21.5 9.5" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-                        <circle cx="14" cy="11.2" r="2" fill="#06B6D4"/>
-                        <circle cx="10.2" cy="18.5" r="1.4" fill="#3B82F6"/>
-                        <circle cx="17.8" cy="18.5" r="1.4" fill="#3B82F6"/>
-                    </svg>
+                    <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="WareSot Logo" width="26" height="26" style="display: block;">
                 </span>
                 <span class="ws-brand-text" style="letter-spacing: -0.02em;">{{ app_name }}</span>
             </a>
@@ -114,44 +95,39 @@
 
         <div class="jp-cmd-wrap d-none d-md-block">
             <div class="jp-cmd-search">
-                <i class="bi bi-search small" style="color: #94A3B8;"></i>
+                <i class="bi bi-search small" style="color: #6B7487;"></i>
                 <input type="text" id="workspaceCmdInput" placeholder="Jump to workspace, Kanban, RFPs, or billing..." autocomplete="off">
                 <span class="jp-cmd-keycap">&#8984;K</span>
             </div>
             <div id="workspaceCmdResults" class="jp-cmd-results d-none">
                 <a href="/projects" class="jp-cmd-item" data-terms="projects directory workspaces">
                     <span><i class="bi bi-grid-1x2 me-2 ws-text-muted"></i>Projects Directory</span>
-                    <span class="ws-text-muted font-monospace">/projects</span>
                 </a>
-                <a href="/projects/101/kanban" class="jp-cmd-item" data-terms="kanban sprint board tasks">
+                <a href="/projects?tab=kanban" class="jp-cmd-item" data-terms="kanban sprint board tasks">
                     <span><i class="bi bi-kanban me-2 ws-text-muted"></i>Sprint Kanban Board</span>
-                    <span class="ws-text-muted font-monospace">NX-101</span>
                 </a>
                 <a href="/client?tab=submit" class="jp-cmd-item" data-terms="rfp submit requirement client quote">
                     <span><i class="bi bi-plus-circle me-2 ws-text-muted"></i>Submit New RFP</span>
-                    <span class="ws-text-muted font-monospace">/client</span>
                 </a>
                 <a href="/admin?tab=analytics" class="jp-cmd-item" data-terms="admin analytics velocity charts">
                     <span><i class="bi bi-graph-up me-2 ws-text-muted"></i>Velocity Analytics</span>
-                    <span class="ws-text-muted font-monospace">/admin</span>
                 </a>
                 <a href="/developer?tab=github" class="jp-cmd-item" data-terms="developer github pr qa bugs">
                     <span><i class="bi bi-github me-2 ws-text-muted"></i>GitHub PRs &amp; QA</span>
-                    <span class="ws-text-muted font-monospace">/developer</span>
                 </a>
                 <a href="/operations?tab=deployments" class="jp-cmd-item" data-terms="deploy staging prod sla billing invoices">
                     <span><i class="bi bi-cloud-arrow-up me-2 ws-text-muted"></i>Cloud Ops &amp; Billing</span>
-                    <span class="ws-text-muted font-monospace">/operations</span>
                 </a>
             </div>
         </div>
 
         <div class="ws-header-actions gap-2 gap-sm-3">
-            <a href="/auth" class="ws-btn ws-btn-secondary ws-btn-sm">Sign In</a>
-
+            {% if is_authenticated %}
             <a href="/account?tab=notifications" class="ws-icon-btn position-relative" title="Notifications" aria-label="Notifications">
                 <i class="bi bi-bell"></i>
+                {% if unread_notifications > 0 %}
                 <span class="ws-notify-dot"></span>
+                {% endif %}
             </a>
 
             <div class="dropdown">
@@ -175,7 +151,7 @@
                             <div class="min-w-0 flex-grow-1">
                                 <div class="small fw-semibold ws-text-ink text-truncate" style="line-height: 1.25;">{{ current_user.name }}</div>
                                 <div class="ws-text-muted text-truncate" style="font-size: 11px; line-height: 1.25;">{{ current_user.email }}</div>
-                                <div class="font-monospace mt-1" style="font-size: 10px; color: var(--ws-brand-cyan-ink); line-height: 1.1;">{{ current_user.role }}</div>
+                                <div class="mt-1" style="font-size: 11px; color: var(--ws-brand-cyan-ink); line-height: 1.1;">{{ current_user.role }}</div>
                             </div>
                         </div>
                     </li>
@@ -186,9 +162,13 @@
                     <li><a class="dropdown-item" href="/operations"><i class="bi bi-cloud-check"></i><span>Cloud Ops &amp; Billing</span></a></li>
                     <li><hr class="dropdown-divider my-1" style="border-color: var(--ws-border-quiet);"></li>
                     <li><a class="dropdown-item" href="/auth"><i class="bi bi-arrow-left-right"></i><span>Switch Account</span></a></li>
-                    <li><button class="dropdown-item" onclick="WareSoftAPI.logout()"><i class="bi bi-box-arrow-right"></i><span>Sign Out</span></button></li>
+                    <li><button class="dropdown-item" onclick="WareSotAPI.logout()"><i class="bi bi-box-arrow-right"></i><span>Sign Out</span></button></li>
                 </ul>
             </div>
+            {% else %}
+            <a href="/auth?tab=register" class="ws-btn ws-btn-secondary ws-btn-sm d-none d-sm-inline-flex">Sign Up</a>
+            <a href="/auth" class="ws-btn ws-btn-primary ws-btn-sm">Sign In</a>
+            {% endif %}
         </div>
     </div>
 </header>
@@ -201,10 +181,15 @@
         <a href="/client" class="py-1 ws-text-secondary text-decoration-none">Client &amp; Commercial</a>
         <a href="/developer" class="py-1 ws-text-secondary text-decoration-none">Engineering &amp; QA</a>
         <a href="/operations" class="py-1 ws-text-secondary text-decoration-none">Cloud Ops &amp; Billing</a>
-        <a href="/#developers" class="py-1 ws-text-secondary text-decoration-none">Integrations</a>
-        {% if not is_auth_page %}
+        {% if is_authenticated %}
+        <div class="d-flex gap-2 pt-2 border-top" style="border-color: var(--ws-border-quiet) !important;">
+            <a href="/account" class="ws-btn ws-btn-secondary ws-btn-sm flex-grow-1">{{ current_user.name }}</a>
+            <button type="button" class="ws-btn ws-btn-primary ws-btn-sm" onclick="WareSotAPI.logout()">Sign Out</button>
+        </div>
+        {% elif not is_auth_page %}
         <div class="d-flex gap-2 pt-2">
             <a href="/auth" class="ws-btn ws-btn-primary ws-btn-sm flex-grow-1">Sign In</a>
+            <a href="/auth?tab=register" class="ws-btn ws-btn-secondary ws-btn-sm flex-grow-1">Sign Up</a>
         </div>
         {% endif %}
     </div>

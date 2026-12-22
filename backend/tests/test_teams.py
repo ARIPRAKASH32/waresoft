@@ -2,8 +2,8 @@
 
 
 def test_team_crud_capacity_and_memberships(client, auth_factory):
-    pm_id, pm_headers = auth_factory("pm@waresoft.dev", "project_manager", "PM Lead")
-    dev_id, dev_headers = auth_factory("dev@waresoft.dev", "developer", "Datcha Dev")
+    pm_id, pm_headers = auth_factory("pm@waresot.dev", "project_manager", "PM Lead")
+    dev_id, dev_headers = auth_factory("dev@waresot.dev", "developer", "Datcha Dev")
 
     # Developer can read teams, cannot create or modify teams
     assert client.get("/api/v1/teams", headers=dev_headers).status_code == 200

@@ -10,9 +10,13 @@
         <main class="dashboard-main">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
                 <div>
-                    <h1 class="fs-4 fw-semibold ws-text-ink mb-1">Engineering &amp; QA Cockpit</h1>
-                    <p class="ws-text-secondary small m-0">Sprint tasks, GitHub PR diff tracking, automated QA coverage, and defect resolution.</p>
+                    <h1 class="fs-4 fw-semibold ws-text-ink m-0">Engineering &amp; QA Cockpit</h1>
                 </div>
+                {% if not is_authenticated %}
+                <a href="/auth" class="ws-btn ws-btn-primary ws-btn-sm">
+                    <i class="bi bi-box-arrow-in-right"></i> Sign In for Write Access
+                </a>
+                {% endif %}
             </div>
 
             <!-- Unified Workspace Tab Bar -->
@@ -35,44 +39,41 @@
             <div id="dev-sprint" class="dev-pane {% if active_tab|default('sprint') != 'sprint' %}d-none{% endif %}">
                 <div class="jp-stat-strip mb-4">
                     <div class="jp-stat-cell">
-                        <div class="ws-metric-label">Assigned Points</div>
-                        <div class="ws-metric-value ws-text-ink">24 pts</div>
-                        <div class="ws-metric-trend ws-text-cyan">4 active tasks</div>
+                        <div class="ws-metric-label">Sprint Points</div>
+                        <div class="ws-metric-value ws-text-ink">{{ assigned_points }} pts</div>
+                        <div class="ws-metric-trend ws-text-cyan">{{ assigned_tasks|length }} tracked tasks</div>
                     </div>
                     <div class="jp-stat-cell">
-                        <div class="ws-metric-label">PRs Open</div>
-                        <div class="ws-metric-value ws-text-blue">1 PR</div>
-                        <div class="ws-metric-trend ws-text-muted">Ready for review</div>
+                        <div class="ws-metric-label">Open PRs</div>
+                        <div class="ws-metric-value ws-text-blue">{{ open_prs_count }} PR{{ '' if open_prs_count == 1 else 's' }}</div>
+                        <div class="ws-metric-trend ws-text-muted">GitHub tracked</div>
                     </div>
                     <div class="jp-stat-cell">
-                        <div class="ws-metric-label">Unit Pass Rate</div>
-                        <div class="ws-metric-value" style="color: var(--ws-signal-success);">100%</div>
-                        <div class="ws-metric-trend ws-text-muted">All route checks OK</div>
+                        <div class="ws-metric-label">QA Pass Rate</div>
+                        <div class="ws-metric-value" style="color: var(--ws-signal-success);">{{ qa_pass_rate }}%</div>
+                        <div class="ws-metric-trend ws-text-muted">{{ test_cases|length }} test cases</div>
                     </div>
                     <div class="jp-stat-cell">
-                        <div class="ws-metric-label">Open Blockers</div>
-                        <div class="ws-metric-value ws-text-ink">1</div>
-                        <div class="ws-metric-trend" style="color: var(--ws-signal-warning);">BUG-409 Webhook race</div>
+                        <div class="ws-metric-label">Open Defects</div>
+                        <div class="ws-metric-value ws-text-ink">{{ open_bugs_count }}</div>
+                        <div class="ws-metric-trend ws-text-muted">Tracked in database</div>
                     </div>
                 </div>
 
                 <div class="ws-card p-4">
-                    <h4 class="ws-text-ink fs-6 fw-semibold mb-3">Active Assigned Tasks</h4>
+                    <h4 class="ws-text-ink fs-6 fw-semibold mb-3">Active Engineering Tasks</h4>
                     <div class="d-flex flex-column gap-3">
+                        {% for t in assigned_tasks %}
                         <div class="p-3 ws-surface-subtle d-flex justify-content-between align-items-center">
                             <div>
-                                <div class="ws-text-ink fw-semibold small">T-198: Blend Design Tokens &amp; Unified Tabs</div>
-                                <div class="ws-text-muted small">Branch: <code>feat/unified-workspaces</code> &bull; 8 Points</div>
+                                <div class="ws-text-ink fw-semibold small">{{ t.title }}</div>
+                                <div class="ws-text-muted small">{{ t.story_points }} Points &bull; Assignee: {{ t.assignee }}</div>
                             </div>
-                            <span class="ws-pill ws-pill-telemetry">In progress</span>
+                            <span class="ws-pill {% if t.status == 'completed' %}ws-pill-success{% else %}ws-pill-telemetry{% endif %}">{{ t.status|replace('_', ' ')|title }}</span>
                         </div>
-                        <div class="p-3 ws-surface-subtle d-flex justify-content-between align-items-center">
-                            <div>
-                                <div class="ws-text-ink fw-semibold small">T-201: Three.js Service Fabric Visualizer</div>
-                                <div class="ws-text-muted small">Branch: <code>main</code> &bull; 8 Points</div>
-                            </div>
-                            <span class="ws-pill ws-pill-success">Merged</span>
-                        </div>
+                        {% else %}
+                        <div class="p-3 ws-surface-subtle small ws-text-muted">No tasks assigned in this workspace yet.</div>
+                        {% endfor %}
                     </div>
                 </div>
             </div>
@@ -91,20 +92,17 @@
                             </tr>
                         </thead>
                         <tbody>
+                            {% for pr in pull_requests %}
                             <tr>
-                                <td class="font-monospace ws-text-cyan fw-semibold">#27</td>
-                                <td class="ws-text-ink fw-medium">Unified 8-Workspace Architecture &amp; Juspay Showcase</td>
-                                <td class="font-monospace small">feat/unified-workspaces</td>
-                                <td class="font-monospace small"><span style="color: var(--ws-signal-success);">+1420</span></td>
-                                <td><span class="ws-pill ws-pill-telemetry">Active</span></td>
+                                <td class="tabular-nums ws-text-cyan fw-semibold">#{{ pr.pr_number }}</td>
+                                <td class="ws-text-ink fw-medium">{{ pr.title }}</td>
+                                <td class="tabular-nums small">{{ pr.branch_name }}</td>
+                                <td class="tabular-nums small"><span style="color: var(--ws-signal-success);">+{{ pr.additions }}</span> / -{{ pr.deletions }}</td>
+                                <td><span class="ws-pill {% if pr.status == 'merged' %}ws-pill-navy{% else %}ws-pill-telemetry{% endif %}">{{ pr.status|title }}</span></td>
                             </tr>
-                            <tr>
-                                <td class="font-monospace ws-text-cyan fw-semibold">#26</td>
-                                <td class="ws-text-ink fw-medium">Calm Juspay Blend Design System &amp; Minimalist Nav</td>
-                                <td class="font-monospace small">feat/juspay-design-system</td>
-                                <td class="font-monospace small"><span style="color: var(--ws-signal-success);">+306</span></td>
-                                <td><span class="ws-pill ws-pill-navy">Merged</span></td>
-                            </tr>
+                            {% else %}
+                            <tr><td colspan="5" class="text-center ws-text-muted py-4">No pull requests synced yet.</td></tr>
+                            {% endfor %}
                         </tbody>
                     </table>
                 </div>
@@ -112,6 +110,42 @@
 
             <!-- TAB 3: QA & Defects -->
             <div id="dev-qa" class="dev-pane {% if active_tab not in ['qa', 'bugs'] %}d-none{% endif %}">
+                {% if has_perm('bugs:write') and projects %}
+                <div class="d-flex justify-content-end mb-3">
+                    <button type="button" class="ws-btn ws-btn-primary ws-btn-sm" onclick="document.getElementById('newBugForm').classList.toggle('d-none')">
+                        <i class="bi bi-plus-lg"></i> Log Defect
+                    </button>
+                </div>
+                <form id="newBugForm" class="ws-card p-3 mb-3 d-none" onsubmit="handleCreateBug(event)">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-5">
+                            <label class="ws-label" for="bugTitle">Defect Summary</label>
+                            <input type="text" id="bugTitle" class="ws-input" placeholder="Describe software defect" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="ws-label" for="bugProject">Project</label>
+                            <select id="bugProject" class="ws-select">
+                                {% for p in projects %}
+                                <option value="{{ p.id }}">{{ p.code }}: {{ p.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="ws-label" for="bugSeverity">Severity</label>
+                            <select id="bugSeverity" class="ws-select">
+                                <option value="low">Low</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="high">High</option>
+                                <option value="critical">Critical</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="ws-btn ws-btn-navy ws-btn-sm w-100">Save Bug</button>
+                        </div>
+                    </div>
+                </form>
+                {% endif %}
+
                 <div class="ws-table-container">
                     <table class="ws-table">
                         <thead>
@@ -124,20 +158,23 @@
                             </tr>
                         </thead>
                         <tbody>
+                            {% for b in bugs %}
                             <tr>
-                                <td class="font-monospace ws-text-cyan fw-semibold">BUG-409</td>
-                                <td class="ws-text-ink fw-medium">Concurrent webhook retry race on duplicate Stripe event</td>
-                                <td><span class="ws-pill ws-pill-danger">Critical</span></td>
-                                <td>Datcha</td>
-                                <td><span class="ws-pill ws-pill-danger">Open</span></td>
+                                <td class="tabular-nums ws-text-cyan fw-semibold">{{ b.bug_code }}</td>
+                                <td class="ws-text-ink fw-medium">{{ b.title }}</td>
+                                <td><span class="ws-pill {% if b.severity == 'critical' %}ws-pill-danger{% elif b.severity == 'high' %}ws-pill-warning{% else %}ws-pill-muted{% endif %}">{{ b.severity|title }}</span></td>
+                                <td>{{ b.owner_name }}</td>
+                                <td>
+                                    {% if has_perm('bugs:write') and b.status not in ['resolved', 'verified', 'closed'] %}
+                                    <button type="button" class="ws-btn ws-btn-secondary ws-btn-sm" onclick="resolveBug('{{ b.bug_code }}')">Mark Resolved</button>
+                                    {% else %}
+                                    <span class="ws-pill {% if b.status in ['resolved', 'verified', 'closed'] %}ws-pill-success{% else %}ws-pill-danger{% endif %}">{{ b.status|replace('_', ' ')|title }}</span>
+                                    {% endif %}
+                                </td>
                             </tr>
-                            <tr>
-                                <td class="font-monospace ws-text-cyan fw-semibold">BUG-406</td>
-                                <td class="ws-text-ink fw-medium">Kanban horizontal overflow on narrow tablet screens</td>
-                                <td><span class="ws-pill ws-pill-warning">High</span></td>
-                                <td>Ari Prakash</td>
-                                <td><span class="ws-pill ws-pill-success">Resolved</span></td>
-                            </tr>
+                            {% else %}
+                            <tr><td colspan="5" class="text-center ws-text-muted py-4">No defects reported.</td></tr>
+                            {% endfor %}
                         </tbody>
                     </table>
                 </div>
@@ -149,25 +186,39 @@
                     <table class="ws-table">
                         <thead>
                             <tr>
-                                <th>Suite</th>
-                                <th>Coverage</th>
-                                <th>Duration</th>
+                                <th>Code</th>
+                                <th>Suite &amp; Test Case</th>
                                 <th>Result</th>
+                                {% if has_perm('test_cases:write') %}
+                                <th>Execute</th>
+                                {% endif %}
                             </tr>
                         </thead>
                         <tbody>
+                            {% for tc in test_cases %}
                             <tr>
-                                <td class="ws-text-ink fw-semibold">Unified Workspace Route &amp; REST API Contract Tests</td>
-                                <td class="font-monospace">100% Routes</td>
-                                <td class="font-monospace ws-text-muted">0.4s</td>
-                                <td><span class="ws-pill ws-pill-success">Pass</span></td>
+                                <td class="tabular-nums ws-text-cyan fw-semibold">{{ tc.case_code }}</td>
+                                <td>
+                                    <div class="ws-text-ink fw-semibold">{{ tc.title }}</div>
+                                    <div class="ws-text-muted small">{{ tc.suite_name }}</div>
+                                </td>
+                                <td>
+                                    <span class="ws-pill {% if tc.execution_status == 'passed' %}ws-pill-success{% elif tc.execution_status == 'failed' %}ws-pill-danger{% else %}ws-pill-muted{% endif %}">
+                                        {{ tc.execution_status|title }}
+                                    </span>
+                                </td>
+                                {% if has_perm('test_cases:write') %}
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        <button type="button" class="ws-btn ws-btn-secondary ws-btn-sm" onclick="runTestCase('{{ tc.case_code }}', 'passed')">Pass</button>
+                                        <button type="button" class="ws-btn ws-btn-outline ws-btn-sm" onclick="runTestCase('{{ tc.case_code }}', 'failed')">Fail</button>
+                                    </div>
+                                </td>
+                                {% endif %}
                             </tr>
-                            <tr>
-                                <td class="ws-text-ink fw-semibold">Payment Webhook Idempotency E2E</td>
-                                <td class="font-monospace">48 / 48 Cases</td>
-                                <td class="font-monospace ws-text-muted">42s</td>
-                                <td><span class="ws-pill ws-pill-success">Pass</span></td>
-                            </tr>
+                            {% else %}
+                            <tr><td colspan="4" class="text-center ws-text-muted py-4">No QA test cases configured.</td></tr>
+                            {% endfor %}
                         </tbody>
                     </table>
                 </div>
@@ -181,9 +232,42 @@
 <script>
     function switchDevTab(tab, btn) {
         document.querySelectorAll('.dev-pane').forEach(p => p.classList.add('d-none'));
-        document.getElementById('dev-' + tab).classList.remove('d-none');
+        const pane = document.getElementById('dev-' + tab);
+        if (pane) pane.classList.remove('d-none');
         document.querySelectorAll('.jp-tab-btn').forEach(b => b.classList.remove('active'));
         if (btn) btn.classList.add('active');
+    }
+
+    async function handleCreateBug(e) {
+        e.preventDefault();
+        const res = await WareSotAPI.fetch('/api/v1/qa/bugs', {
+            method: 'POST',
+            body: JSON.stringify({
+                project_id: parseInt(document.getElementById('bugProject').value, 10),
+                title: document.getElementById('bugTitle').value.trim(),
+                severity: document.getElementById('bugSeverity').value
+            })
+        });
+        WareSotAPI.showToast(res.message || 'Bug logged.', 'success');
+        setTimeout(() => window.location.href = '/developer?tab=qa', 350);
+    }
+
+    async function resolveBug(code) {
+        const res = await WareSotAPI.fetch('/api/v1/qa/bugs/' + encodeURIComponent(code), {
+            method: 'PATCH',
+            body: JSON.stringify({ status: 'resolved' })
+        });
+        WareSotAPI.showToast(res.message || 'Bug marked resolved.', 'success');
+        setTimeout(() => window.location.href = '/developer?tab=qa', 300);
+    }
+
+    async function runTestCase(code, outcome) {
+        const res = await WareSotAPI.fetch(`/api/v1/qa/test-cases/${encodeURIComponent(code)}/execute`, {
+            method: 'POST',
+            body: JSON.stringify({ execution_status: outcome })
+        });
+        WareSotAPI.showToast(res.message || 'Test case executed.', outcome === 'passed' ? 'success' : 'warning');
+        setTimeout(() => window.location.href = '/developer?tab=tests', 350);
     }
 </script>
 {% endblock %}

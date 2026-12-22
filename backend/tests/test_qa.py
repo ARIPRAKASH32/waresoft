@@ -2,9 +2,9 @@
 
 
 def test_qa_test_cases_execution_and_bug_triage(client, auth_factory):
-    _, qa_headers = auth_factory("qa@waresoft.dev", "qa_engineer")
-    dev_id, dev_headers = auth_factory("dev@waresoft.dev", "developer")
-    _, pm_headers = auth_factory("pm@waresoft.dev", "project_manager")
+    _, qa_headers = auth_factory("qa@waresot.dev", "qa_engineer")
+    dev_id, dev_headers = auth_factory("dev@waresot.dev", "developer")
+    _, pm_headers = auth_factory("pm@waresot.dev", "project_manager")
     _, c1_headers = auth_factory("c1@acme.io", "client")
 
     c1_id = client.post(

@@ -13,10 +13,10 @@ def _sign(body: bytes, secret: str) -> str:
 
 def test_github_secret_redaction_and_hmac_webhook_events(client, app, auth_factory):
     app.config["GITHUB_TOKEN"] = "ghp_super_secret_token_never_leak"
-    app.config["GITHUB_WEBHOOK_SECRET"] = "whsec_waresoft_hmac_key_2026"
+    app.config["GITHUB_WEBHOOK_SECRET"] = "whsec_waresot_hmac_key_2026"
 
-    _, devops_headers = auth_factory("devops@waresoft.dev", "devops")
-    _, pm_headers = auth_factory("pm@waresoft.dev", "project_manager")
+    _, devops_headers = auth_factory("devops@waresot.dev", "devops")
+    _, pm_headers = auth_factory("pm@waresot.dev", "project_manager")
     _, c1_headers = auth_factory("c1@acme.io", "client")
 
     c1_id = client.post(
@@ -40,7 +40,7 @@ def test_github_secret_redaction_and_hmac_webhook_events(client, app, auth_facto
     # Connect repository
     conn_resp = client.post(
         "/api/v1/github/connect",
-        json={"project_id": prj["id"], "owner_repo": "ARIPRAKASH32/waresoft", "webhook_secret": "local-secret"},
+        json={"project_id": prj["id"], "owner_repo": "ARIPRAKASH32/waresot", "webhook_secret": "local-secret"},
         headers=devops_headers,
     )
     assert conn_resp.status_code == 201
@@ -51,7 +51,7 @@ def test_github_secret_redaction_and_hmac_webhook_events(client, app, auth_facto
     assert status_resp.status_code == 200
     raw_status_text = status_resp.get_data(as_text=True)
     assert "ghp_super_secret_token_never_leak" not in raw_status_text
-    assert "whsec_waresoft_hmac_key_2026" not in raw_status_text
+    assert "whsec_waresot_hmac_key_2026" not in raw_status_text
     assert status_resp.get_json()["data"]["integration"]["api_token_configured"] is True
 
     # Invalid/missing HMAC signature rejected with 401
@@ -67,7 +67,7 @@ def test_github_secret_redaction_and_hmac_webhook_events(client, app, auth_facto
     pr_payload = json.dumps(
         {
             "action": "opened",
-            "repository": {"full_name": "ARIPRAKASH32/waresoft"},
+            "repository": {"full_name": "ARIPRAKASH32/waresot"},
             "pull_request": {
                 "number": 88,
                 "title": f"{task['code']} Implement HMAC webhook parser",
@@ -94,7 +94,7 @@ def test_github_secret_redaction_and_hmac_webhook_events(client, app, auth_facto
     # Signed push event ingests commit
     push_payload = json.dumps(
         {
-            "repository": {"full_name": "ARIPRAKASH32/waresoft"},
+            "repository": {"full_name": "ARIPRAKASH32/waresot"},
             "commits": [
                 {"id": "abc123def4567890", "message": "feat: verify github hmac", "author": {"name": "Datcha"}}
             ],

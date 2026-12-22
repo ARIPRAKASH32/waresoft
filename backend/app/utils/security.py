@@ -59,7 +59,7 @@ def decode_access_token(token: str) -> dict | None:
 def issue_reset_token(email: str) -> str:
     """Create a timed password reset token scoped to the reset salt."""
     serializer = URLSafeTimedSerializer(current_app.config["SECRET_KEY"])
-    return serializer.dumps(email.lower().strip(), salt="waresoft-password-reset")
+    return serializer.dumps(email.lower().strip(), salt="waresot-password-reset")
 
 
 def verify_reset_token(token: str, max_age_seconds: int = 3600) -> str | None:
@@ -68,7 +68,7 @@ def verify_reset_token(token: str, max_age_seconds: int = 3600) -> str | None:
         return None
     serializer = URLSafeTimedSerializer(current_app.config["SECRET_KEY"])
     try:
-        return serializer.loads(token, salt="waresoft-password-reset", max_age=max_age_seconds)
+        return serializer.loads(token, salt="waresot-password-reset", max_age=max_age_seconds)
     except (BadSignature, SignatureExpired):
         return None
 
