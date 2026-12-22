@@ -124,3 +124,5 @@ def validate_runtime_env(app) -> None:
         secret = app.config.get("SECRET_KEY", "")
         if not secret or secret == DEFAULT_DEV_SECRET or len(secret) < 16:
             raise RuntimeError("Production deployment requires a strong SECRET_KEY (>= 16 chars).")
+
+# Application configuration settings
