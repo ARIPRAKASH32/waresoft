@@ -64,3 +64,5 @@ __all__ = [
     "Notification",
     "AuditLog",
 ]
+
+# SQLAlchemy models package
