@@ -2,6 +2,7 @@
 
 from flask import Blueprint, g, request
 
+from backend.app.services.auth_service import sync_session_user
 from backend.app.services.rbac_service import user_has_permissions
 from backend.app.services.user_service import (
     assign_role_to_user,
@@ -82,8 +83,12 @@ def api_get_user(user_id: int):
 @require_auth
 def api_update_self():
     try:
+        from flask import session
+
         data = get_json_body()
         user = update_user_profile(g.current_user, data, actor_id=g.current_user.id, allow_privileged=False)
+        if session.get("user_id") == user.id:
+            sync_session_user(user)
         return ok({"user": user.to_dict()}, message="Profile updated.")
     except ValidationError as exc:
         return _handle_val_err(exc)

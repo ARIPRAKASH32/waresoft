@@ -1,4 +1,4 @@
-"""initial 33-table waresoft schema
+"""initial 33-table waresot schema
 
 Revision ID: 71fdf8512d1f
 Revises: 

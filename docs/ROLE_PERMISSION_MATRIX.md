@@ -1,4 +1,4 @@
-# WareSoft Role-Permission Matrix
+# WareSot Role-Permission Matrix
 
 The backend enforces role-based access control via `@require_permissions(...)` and `@require_roles(...)` (`backend/app/utils/decorators.py`) backed by `roles`, `permissions`, `role_permissions`, and `user_roles` seeded by `backend/app/services/rbac_service.py` (`flask seed-rbac`).
 

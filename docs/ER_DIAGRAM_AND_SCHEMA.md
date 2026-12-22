@@ -1,4 +1,4 @@
-# WareSoft / DevNexus ER Diagram & Database Schema
+# WareSot / DevNexus ER Diagram & Database Schema
 
 All 33 domain tables (plus `role_permissions` many-to-many join table) are modeled in `backend/app/models/` and versioned via `Flask-Migrate` (`backend/migrations/`) for **MySQL 8.0** (primary production database) and **SQLite** (local development and isolated Pytest suites).
 

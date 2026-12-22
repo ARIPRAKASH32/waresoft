@@ -65,7 +65,7 @@ def create_user_admin(data: dict, actor_id: int) -> User:
         raise ValidationError("Password must be at least 8 characters long", status=422)
 
     full_name = clean_str(data.get("full_name"), 150) or email.split("@")[0].replace(".", " ").title()
-    org = clean_str(data.get("organization_name"), 150) or "WareSoft"
+    org = clean_str(data.get("organization_name"), 150) or "WareSot"
     role_names = data.get("roles")
     if role_names is None:
         single_role = clean_str(data.get("role"), 64).lower() or "developer"

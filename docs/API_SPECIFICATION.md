@@ -1,10 +1,10 @@
-# WareSoft / DevNexus REST API Specification
+# WareSot / DevNexus REST API Specification
 
 Base Prefix: `/api/v1` (plus root compatibility aliases under `/api/*` for Ari's DevNexus frontend).
 
 ## Authentication & Security Model
 - **Bearer JWT:** Include `Authorization: Bearer <jwt>` (issued on `/api/v1/auth/register` and `/api/v1/auth/login`).
-- **Session Cookie + CSRF:** Login sets `HttpOnly`, `SameSite=Lax` cookie `waresoft_session`. Non-testing session cookie mutations outside auth endpoints require same-origin headers and `X-CSRF-Token` fetched from `GET /api/v1/auth/csrf-token`.
+- **Session Cookie + CSRF:** Login sets `HttpOnly`, `SameSite=Lax` cookie `waresot_session`. Non-testing session cookie mutations outside auth endpoints require same-origin headers and `X-CSRF-Token` fetched from `GET /api/v1/auth/csrf-token`.
 - **Standard Response Envelopes:**
   - Success: `{"success": true, "data": {...}, "meta": {...}, "message": "..."}`
   - Error: `{"success": false, "message": "...", "error": {"code": "...", "message": "...", "details": {...}}}`

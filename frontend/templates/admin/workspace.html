@@ -3,37 +3,38 @@
 {% block layout %}
 <div class="app-viewport">
     {% include 'components/navbar.html' %}
-    
+
     <div class="dashboard-shell">
         {% include 'components/sidebar.html' %}
-        
+
         <main class="dashboard-main">
-            <!-- Header -->
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
                 <div>
-                    <h1 class="fs-4 fw-semibold ws-text-ink mb-1">Command & Analytics Center</h1>
-                    <p class="ws-text-secondary small m-0">Platform governance, enterprise clients, RBAC directory, and velocity telemetry.</p>
+                    <h1 class="fs-4 fw-semibold ws-text-ink m-0">Command &amp; Analytics Center</h1>
                 </div>
                 <div class="d-flex gap-2">
-                    <button class="ws-btn ws-btn-secondary ws-btn-sm" onclick="WareSoftAPI.showToast('Telemetry synchronized', 'info')">
-                        <i class="bi bi-arrow-repeat"></i> Sync
-                    </button>
-                    <a href="/client?tab=submit" class="ws-btn ws-btn-primary ws-btn-sm">
-                        <i class="bi bi-plus-lg"></i> New RFP
+                    {% if has_perm('projects:manage') %}
+                    <a href="/projects" class="ws-btn ws-btn-primary ws-btn-sm">
+                        <i class="bi bi-kanban"></i> Manage Projects
                     </a>
+                    {% elif not is_authenticated %}
+                    <a href="/auth" class="ws-btn ws-btn-primary ws-btn-sm">
+                        <i class="bi bi-box-arrow-in-right"></i> Sign In for Admin Controls
+                    </a>
+                    {% endif %}
                 </div>
             </div>
 
             <!-- Unified Workspace Tab Bar -->
             <div class="jp-tab-strip">
                 <button class="jp-tab-btn {% if active_tab|default('overview') == 'overview' %}active{% endif %}" onclick="switchAdminTab('overview', this)">
-                    <i class="bi bi-grid-1x2"></i> Executive Overview
+                    <i class="bi bi-grid-1x2"></i> Platform Overview
                 </button>
                 <button class="jp-tab-btn {% if active_tab in ['users', 'clients', 'directory'] %}active{% endif %}" onclick="switchAdminTab('directory', this)">
-                    <i class="bi bi-people"></i> Clients & Users (RBAC)
+                    <i class="bi bi-people"></i> Clients &amp; Users RBAC
                 </button>
                 <button class="jp-tab-btn {% if active_tab == 'analytics' %}active{% endif %}" onclick="switchAdminTab('analytics', this)">
-                    <i class="bi bi-graph-up"></i> Velocity Analytics
+                    <i class="bi bi-graph-up-arrow"></i> Velocity Analytics
                 </button>
             </div>
 
@@ -41,72 +42,56 @@
             <div id="admin-overview" class="admin-pane {% if active_tab|default('overview') != 'overview' %}d-none{% endif %}">
                 <div class="jp-stat-strip mb-4">
                     <div class="jp-stat-cell">
-                        <div class="ws-metric-label">Active Clients</div>
-                        <div class="ws-metric-value ws-text-ink">34</div>
-                        <div class="ws-metric-trend" style="color: var(--ws-signal-success);">+3 this month</div>
+                        <div class="ws-metric-label">Active Software Projects</div>
+                        <div class="ws-metric-value ws-text-ink">{{ stats.active_projects }}</div>
+                        <div class="ws-metric-trend" style="color: var(--ws-signal-success);">Active in delivery</div>
                     </div>
                     <div class="jp-stat-cell">
-                        <div class="ws-metric-label">Active Projects</div>
-                        <div class="ws-metric-value ws-text-blue">19</div>
-                        <div class="ws-metric-trend ws-text-cyan">48 live sprints</div>
+                        <div class="ws-metric-label">Open RFPs</div>
+                        <div class="ws-metric-value ws-text-blue">{{ stats.open_requirements }}</div>
+                        <div class="ws-metric-trend ws-text-muted">In pipeline review</div>
                     </div>
                     <div class="jp-stat-cell">
-                        <div class="ws-metric-label">Escrow Invoiced</div>
-                        <div class="ws-metric-value ws-text-ink">$482,500</div>
-                        <div class="ws-metric-trend" style="color: var(--ws-signal-success);">98% collected</div>
+                        <div class="ws-metric-label">Avg Sprint Velocity</div>
+                        <div class="ws-metric-value ws-text-cyan">{{ stats.avg_velocity }} pts</div>
+                        <div class="ws-metric-trend ws-text-muted">Completed sprints</div>
                     </div>
                     <div class="jp-stat-cell">
-                        <div class="ws-metric-label">Platform Health</div>
-                        <div class="ws-metric-value" style="color: var(--ws-signal-success);">99.98%</div>
-                        <div class="ws-metric-trend ws-text-muted">0 active incidents</div>
+                        <div class="ws-metric-label">Total Billed</div>
+                        <div class="ws-metric-value ws-text-ink">{{ stats.billed_usd }}</div>
+                        <div class="ws-metric-trend ws-text-muted">Escrow invoices</div>
                     </div>
                 </div>
 
                 <div class="row g-4">
                     <div class="col-lg-8">
-                        <div class="ws-card p-4">
+                        <div class="ws-card p-4 h-100">
                             <div class="d-flex justify-content-between align-items-center mb-3">
-                                <h4 class="ws-text-ink fs-6 fw-semibold m-0">Active Client Deliveries</h4>
-                                <a href="/projects" class="small fw-medium">Open Directory &rarr;</a>
+                                <h4 class="ws-text-ink fs-6 fw-semibold m-0">Software Delivery Health</h4>
+                                <a href="/projects" class="small fw-semibold">Inspect All Projects &rarr;</a>
                             </div>
                             <div class="ws-table-container">
                                 <table class="ws-table">
                                     <thead>
                                         <tr>
-                                            <th>Project & Client</th>
-                                            <th>Milestone</th>
+                                            <th>Project &amp; Client</th>
+                                            <th>Sprint</th>
                                             <th>Progress</th>
                                             <th>Status</th>
                                         </tr>
                                     </thead>
                                     <tbody>
+                                        {% for p in projects %}
                                         <tr>
                                             <td>
-                                                <div class="ws-text-ink fw-semibold">NX-101 Payment Router</div>
-                                                <div class="ws-text-muted" style="font-size: 11px;">FinTech Global Inc.</div>
+                                                <div class="ws-text-ink fw-semibold">{{ p.name }}</div>
+                                                <div class="ws-text-muted" style="font-size: 11px;">{{ p.client_name }}</div>
                                             </td>
-                                            <td>Webhook Integration</td>
-                                            <td class="font-monospace ws-text-ink">75%</td>
-                                            <td><span class="ws-pill ws-pill-success">On track</span></td>
+                                            <td>{{ p.sprint_label }}</td>
+                                            <td class="tabular-nums ws-text-ink">{{ p.progress_pct }}%</td>
+                                            <td><span class="ws-pill ws-pill-success">{{ p.status|replace('_', ' ')|title }}</span></td>
                                         </tr>
-                                        <tr>
-                                            <td>
-                                                <div class="ws-text-ink fw-semibold">NX-104 Cold-Chain Hub</div>
-                                                <div class="ws-text-muted" style="font-size: 11px;">Logix Worldwide</div>
-                                            </td>
-                                            <td>Cloud Load Stress</td>
-                                            <td class="font-monospace ws-text-ink">90%</td>
-                                            <td><span class="ws-pill ws-pill-telemetry">Staging</span></td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <div class="ws-text-ink fw-semibold">NX-109 HIPAA Portal</div>
-                                                <div class="ws-text-muted" style="font-size: 11px;">Aegis Health Group</div>
-                                            </td>
-                                            <td>Security Audit</td>
-                                            <td class="font-monospace ws-text-ink">45%</td>
-                                            <td><span class="ws-pill ws-pill-warning">In review</span></td>
-                                        </tr>
+                                        {% endfor %}
                                     </tbody>
                                 </table>
                             </div>
@@ -115,24 +100,20 @@
 
                     <div class="col-lg-4">
                         <div class="ws-card p-4">
-                            <h4 class="ws-text-ink fs-6 fw-semibold mb-3">Pending Approvals</h4>
+                            <h4 class="ws-text-ink fs-6 fw-semibold mb-3">Pending Proposals</h4>
                             <div class="d-flex flex-column gap-3">
+                                {% for prop in proposals %}
                                 <div class="p-3 ws-surface-subtle">
                                     <div class="d-flex justify-content-between align-items-center mb-1">
-                                        <span class="ws-eyebrow">Proposal</span>
-                                        <span class="font-monospace small ws-text-ink">$78,000</span>
+                                        <span class="ws-eyebrow">{{ prop.proposal_code }}</span>
+                                        <span class="tabular-nums small ws-text-ink">{{ prop.total_usd }}</span>
                                     </div>
-                                    <div class="ws-text-ink small fw-semibold mb-2">Logix Telemetry Expansion RFP</div>
+                                    <div class="ws-text-ink small fw-semibold mb-2">{{ prop.title }}</div>
                                     <a href="/client?tab=quotes" class="ws-btn ws-btn-secondary ws-btn-sm w-100">Review Proposal</a>
                                 </div>
-                                <div class="p-3 ws-surface-subtle">
-                                    <div class="d-flex justify-content-between align-items-center mb-1">
-                                        <span class="ws-eyebrow">Release</span>
-                                        <span class="font-monospace small ws-text-muted">Prod</span>
-                                    </div>
-                                    <div class="ws-text-ink small fw-semibold mb-2">Core API v2.4.2 Rollout</div>
-                                    <a href="/operations?tab=deployments" class="ws-btn ws-btn-primary ws-btn-sm w-100">Promote Release</a>
-                                </div>
+                                {% else %}
+                                <div class="p-3 ws-surface-subtle small ws-text-muted">No pending proposals awaiting approval.</div>
+                                {% endfor %}
                             </div>
                         </div>
                     </div>
@@ -141,66 +122,75 @@
 
             <!-- TAB 2: Clients & Users RBAC -->
             <div id="admin-directory" class="admin-pane {% if active_tab not in ['users', 'clients', 'directory'] %}d-none{% endif %}">
+                {% if has_perm('users:read') %}
                 <div class="row g-4">
                     <div class="col-lg-7">
                         <div class="ws-card p-4">
                             <div class="d-flex justify-content-between align-items-center mb-3">
-                                <h4 class="ws-text-ink fs-6 fw-semibold m-0">Team & Client RBAC Directory</h4>
-                                <button class="ws-btn ws-btn-primary ws-btn-sm" onclick="WareSoftAPI.showToast('User invite sent', 'success')">+ Invite</button>
+                                <h4 class="ws-text-ink fs-6 fw-semibold m-0">Team &amp; Client RBAC Directory</h4>
+                                {% if has_perm('users:manage') %}
+                                <button class="ws-btn ws-btn-primary ws-btn-sm" onclick="document.getElementById('inviteUserForm').classList.toggle('d-none')">+ Create User</button>
+                                {% endif %}
                             </div>
+
+                            {% if has_perm('users:manage') %}
+                            <form id="inviteUserForm" class="p-3 mb-3 ws-surface-subtle d-none" onsubmit="handleCreateUser(event)">
+                                <div class="row g-2 align-items-end">
+                                    <div class="col-md-4">
+                                        <label class="ws-label" for="uName">Full Name</label>
+                                        <input type="text" id="uName" class="ws-input" required>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="ws-label" for="uEmail">Email</label>
+                                        <input type="email" id="uEmail" class="ws-input" required>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="ws-label" for="uRole">Role</label>
+                                        <select id="uRole" class="ws-select">
+                                            <option value="developer">Developer</option>
+                                            <option value="qa_engineer">QA Engineer</option>
+                                            <option value="project_manager">Project Manager</option>
+                                            <option value="client">Client</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <label class="ws-label" for="uPass">Initial Password</label>
+                                        <input type="password" id="uPass" class="ws-input" minlength="8" placeholder="Min. 8 chars" required>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <button type="submit" class="ws-btn ws-btn-navy ws-btn-sm w-100">Provision User</button>
+                                    </div>
+                                </div>
+                            </form>
+                            {% endif %}
+
                             <div class="ws-table-container">
                                 <table class="ws-table">
                                     <thead>
                                         <tr>
                                             <th>User</th>
                                             <th>Role</th>
-                                            <th>Workspace</th>
+                                            <th>Organization</th>
                                             <th>Status</th>
                                         </tr>
                                     </thead>
                                     <tbody>
+                                        {% for u in users_list %}
                                         <tr>
                                             <td>
                                                 <div class="d-flex align-items-center gap-2">
-                                                    <span class="ws-user-avatar">AP</span>
+                                                    <span class="ws-user-avatar">{{ u.avatar_initials }}</span>
                                                     <div>
-                                                        <div class="ws-text-ink fw-semibold">Ari Prakash</div>
-                                                        <div class="ws-text-muted" style="font-size: 11px;">ariprakash32@gmail.com</div>
+                                                        <div class="ws-text-ink fw-semibold">{{ u.full_name }}</div>
+                                                        <div class="ws-text-muted" style="font-size: 11px;">{{ u.email }}</div>
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td class="ws-text-secondary">Lead Frontend</td>
-                                            <td>WareSoft Core</td>
-                                            <td><span class="ws-pill ws-pill-success">Active</span></td>
+                                            <td class="ws-text-secondary">{{ u.roles|join(', ') }}</td>
+                                            <td>{{ u.organization_name or 'WareSot' }}</td>
+                                            <td><span class="ws-pill {% if u.is_active %}ws-pill-success{% else %}ws-pill-muted{% endif %}">{{ 'Active' if u.is_active else 'Disabled' }}</span></td>
                                         </tr>
-                                        <tr>
-                                            <td>
-                                                <div class="d-flex align-items-center gap-2">
-                                                    <span class="ws-user-avatar" style="border-color: rgba(59, 130, 246, 0.50);">DT</span>
-                                                    <div>
-                                                        <div class="ws-text-ink fw-semibold">Datcha</div>
-                                                        <div class="ws-text-muted" style="font-size: 11px;">datcha@waresoft.dev</div>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td class="ws-text-secondary">Systems Architect</td>
-                                            <td>WareSoft Core</td>
-                                            <td><span class="ws-pill ws-pill-success">Active</span></td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <div class="d-flex align-items-center gap-2">
-                                                    <span class="ws-user-avatar" style="border-color: rgba(6, 182, 212, 0.50);">ER</span>
-                                                    <div>
-                                                        <div class="ws-text-ink fw-semibold">Elena Rostova</div>
-                                                        <div class="ws-text-muted" style="font-size: 11px;">elena@fintechglobal.com</div>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td class="ws-text-secondary">Client Admin</td>
-                                            <td>NX-101 Gateway</td>
-                                            <td><span class="ws-pill ws-pill-success">Active</span></td>
-                                        </tr>
+                                        {% endfor %}
                                     </tbody>
                                 </table>
                             </div>
@@ -211,31 +201,26 @@
                         <div class="ws-card p-4">
                             <h4 class="ws-text-ink fs-6 fw-semibold mb-3">Enterprise Client Accounts</h4>
                             <div class="d-flex flex-column gap-3">
+                                {% for c in clients_list %}
                                 <div class="p-3 ws-surface-subtle">
                                     <div class="d-flex justify-content-between align-items-center mb-1">
-                                        <span class="ws-text-ink fw-semibold small">FinTech Global Inc.</span>
-                                        <span class="ws-pill ws-pill-success">Tier 1</span>
+                                        <span class="ws-text-ink fw-semibold small">{{ c.company_name }}</span>
+                                        <span class="ws-pill ws-pill-telemetry">{{ c.tier|title }}</span>
                                     </div>
-                                    <div class="ws-text-muted small">2 Active Projects &bull; $145,000 Escrow</div>
+                                    <div class="ws-text-muted small">{{ c.industry }} &bull; {{ c.billing_email }}</div>
                                 </div>
-                                <div class="p-3 ws-surface-subtle">
-                                    <div class="d-flex justify-content-between align-items-center mb-1">
-                                        <span class="ws-text-ink fw-semibold small">Logix Worldwide Freight</span>
-                                        <span class="ws-pill ws-pill-telemetry">Growth</span>
-                                    </div>
-                                    <div class="ws-text-muted small">1 Active Project &bull; $78,000 Escrow</div>
-                                </div>
-                                <div class="p-3 ws-surface-subtle">
-                                    <div class="d-flex justify-content-between align-items-center mb-1">
-                                        <span class="ws-text-ink fw-semibold small">Aegis Medical Systems</span>
-                                        <span class="ws-pill ws-pill-warning">HIPAA</span>
-                                    </div>
-                                    <div class="ws-text-muted small">1 Active Project &bull; $32,000 Escrow</div>
-                                </div>
+                                {% endfor %}
                             </div>
                         </div>
                     </div>
                 </div>
+                {% else %}
+                <div class="ws-card p-5 text-center">
+                    <h4 class="ws-text-ink fs-6 fw-semibold mb-2">Role-Restricted RBAC Directory</h4>
+                    <p class="ws-text-secondary small mb-3">Sign in with an Admin or Project Manager account to manage users and client accounts.</p>
+                    <a href="/auth" class="ws-btn ws-btn-primary ws-btn-sm">Sign In</a>
+                </div>
+                {% endif %}
             </div>
 
             <!-- TAB 3: Velocity Analytics -->
@@ -246,44 +231,27 @@
                             <div class="d-flex justify-content-between align-items-center mb-4">
                                 <div>
                                     <h4 class="ws-text-ink fs-6 fw-semibold m-0">Sprint Story Points: Committed vs Delivered</h4>
-                                    <div class="ws-text-muted small">Last 6 two-week engineering sprints</div>
+                                    <div class="ws-text-muted small">Live sprint metrics queried from PostgreSQL/SQLite</div>
                                 </div>
-                                <div class="d-flex gap-3 small font-monospace">
-                                    <span class="d-inline-flex align-items-center gap-1 ws-text-secondary"><span style="width: 10px; height: 10px; background: #334155; display: inline-block; border-radius: 2px;"></span> Committed</span>
-                                    <span class="d-inline-flex align-items-center gap-1 ws-text-ink fw-semibold"><span style="width: 10px; height: 10px; background: #3B82F6; display: inline-block; border-radius: 2px;"></span> Delivered</span>
+                                <div class="d-flex gap-3 small tabular-nums">
+                                    <span class="d-inline-flex align-items-center gap-1 ws-text-secondary"><span style="width: 10px; height: 10px; background: #CBD5E1; display: inline-block; border-radius: 2px;"></span> Committed</span>
+                                    <span class="d-inline-flex align-items-center gap-1 ws-text-ink fw-semibold"><span style="width: 10px; height: 10px; background: #2563EB; display: inline-block; border-radius: 2px;"></span> Completed</span>
                                 </div>
                             </div>
-                            <div class="w-100 overflow-x-auto">
-                                <svg viewBox="0 0 640 240" width="100%" height="240" role="img" aria-label="Sprint velocity comparison chart">
-                                    <line x1="48" y1="20" x2="620" y2="20" stroke="#1E293B" stroke-width="1" />
-                                    <line x1="48" y1="70" x2="620" y2="70" stroke="#1E293B" stroke-width="1" />
-                                    <line x1="48" y1="120" x2="620" y2="120" stroke="#1E293B" stroke-width="1" />
-                                    <line x1="48" y1="170" x2="620" y2="170" stroke="#1E293B" stroke-width="1" />
-                                    <line x1="48" y1="210" x2="620" y2="210" stroke="#334155" stroke-width="1" />
-                                    <text x="38" y="24" text-anchor="end" font-family="ui-monospace, monospace" font-size="11" fill="#94A3B8">50</text>
-                                    <text x="38" y="74" text-anchor="end" font-family="ui-monospace, monospace" font-size="11" fill="#94A3B8">40</text>
-                                    <text x="38" y="124" text-anchor="end" font-family="ui-monospace, monospace" font-size="11" fill="#94A3B8">30</text>
-                                    <text x="38" y="174" text-anchor="end" font-family="ui-monospace, monospace" font-size="11" fill="#94A3B8">20</text>
-                                    <text x="38" y="214" text-anchor="end" font-family="ui-monospace, monospace" font-size="11" fill="#94A3B8">0</text>
-                                    <rect x="76" y="70" width="22" height="140" rx="3" fill="#334155" />
-                                    <rect x="102" y="80" width="22" height="130" rx="3" fill="#3B82F6" />
-                                    <text x="100" y="230" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#94A3B8">Sp-1</text>
-                                    <rect x="170" y="55" width="22" height="155" rx="3" fill="#334155" />
-                                    <rect x="196" y="60" width="22" height="150" rx="3" fill="#3B82F6" />
-                                    <text x="194" y="230" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#94A3B8">Sp-2</text>
-                                    <rect x="264" y="60" width="22" height="150" rx="3" fill="#334155" />
-                                    <rect x="290" y="55" width="22" height="155" rx="3" fill="#3B82F6" />
-                                    <text x="288" y="230" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#94A3B8">Sp-3</text>
-                                    <rect x="358" y="45" width="22" height="165" rx="3" fill="#334155" />
-                                    <rect x="384" y="50" width="22" height="160" rx="3" fill="#3B82F6" />
-                                    <text x="382" y="230" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#94A3B8">Sp-4</text>
-                                    <rect x="452" y="35" width="22" height="175" rx="3" fill="#334155" />
-                                    <rect x="478" y="40" width="22" height="170" rx="3" fill="#3B82F6" />
-                                    <text x="476" y="230" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#94A3B8">Sp-5</text>
-                                    <rect x="546" y="30" width="22" height="180" rx="3" fill="#334155" />
-                                    <rect x="572" y="35" width="22" height="175" rx="3" fill="#06B6D4" />
-                                    <text x="570" y="230" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#F8FAFC" font-weight="600">Sp-6</text>
-                                </svg>
+                            <div class="d-flex flex-column gap-3">
+                                {% for sp in velocity.sprints %}
+                                <div>
+                                    <div class="d-flex justify-content-between small mb-1">
+                                        <span class="ws-text-ink fw-medium">{{ sp.name }} <span class="ws-text-muted tabular-nums">({{ sp.status }})</span></span>
+                                        <span class="tabular-nums ws-text-blue fw-semibold">{{ sp.completed_points }} / {{ sp.committed_points }} pts ({{ sp.completion_pct }}%)</span>
+                                    </div>
+                                    <div class="progress" style="height: 8px; background-color: var(--ws-border-quiet);">
+                                        <div class="progress-bar" style="width: {{ sp.completion_pct }}%; background-color: {{ 'var(--ws-brand-cyan)' if sp.status == 'active' else 'var(--ws-brand-blue)' }};"></div>
+                                    </div>
+                                </div>
+                                {% else %}
+                                <div class="small ws-text-muted">No sprint velocity entries found.</div>
+                                {% endfor %}
                             </div>
                         </div>
                     </div>
@@ -292,33 +260,17 @@
                         <div class="ws-card p-4 h-100">
                             <h4 class="ws-text-ink fs-6 fw-semibold mb-3">Active Project Adherence</h4>
                             <div class="d-flex flex-column gap-3 small">
+                                {% for p in projects %}
                                 <div>
                                     <div class="d-flex justify-content-between mb-1">
-                                        <span class="ws-text-ink fw-medium">NX-104 Logix Telemetry</span>
-                                        <span class="font-monospace ws-text-cyan fw-semibold">98%</span>
+                                        <span class="ws-text-ink fw-medium">{{ p.name }}</span>
+                                        <span class="tabular-nums ws-text-blue fw-semibold">{{ p.progress_pct }}%</span>
                                     </div>
                                     <div class="progress" style="height: 6px; background-color: var(--ws-border-quiet);">
-                                        <div class="progress-bar" style="width: 98%; background-color: var(--ws-brand-cyan);"></div>
+                                        <div class="progress-bar" style="width: {{ p.progress_pct }}%; background-color: var(--ws-brand-blue);"></div>
                                     </div>
                                 </div>
-                                <div>
-                                    <div class="d-flex justify-content-between mb-1">
-                                        <span class="ws-text-ink fw-medium">NX-101 FinTech Router</span>
-                                        <span class="font-monospace ws-text-blue fw-semibold">94%</span>
-                                    </div>
-                                    <div class="progress" style="height: 6px; background-color: var(--ws-border-quiet);">
-                                        <div class="progress-bar" style="width: 94%; background-color: var(--ws-brand-blue);"></div>
-                                    </div>
-                                </div>
-                                <div>
-                                    <div class="d-flex justify-content-between mb-1">
-                                        <span class="ws-text-ink fw-medium">NX-109 Aegis HIPAA</span>
-                                        <span class="font-monospace ws-text-ink fw-semibold">88%</span>
-                                    </div>
-                                    <div class="progress" style="height: 6px; background-color: var(--ws-border-quiet);">
-                                        <div class="progress-bar" style="width: 88%; background-color: var(--ws-brand-blue);"></div>
-                                    </div>
-                                </div>
+                                {% endfor %}
                             </div>
                         </div>
                     </div>
@@ -333,9 +285,25 @@
 <script>
     function switchAdminTab(tab, btn) {
         document.querySelectorAll('.admin-pane').forEach(p => p.classList.add('d-none'));
-        document.getElementById('admin-' + tab).classList.remove('d-none');
+        const pane = document.getElementById('admin-' + tab);
+        if (pane) pane.classList.remove('d-none');
         document.querySelectorAll('.jp-tab-btn').forEach(b => b.classList.remove('active'));
         if (btn) btn.classList.add('active');
+    }
+
+    async function handleCreateUser(e) {
+        e.preventDefault();
+        const res = await WareSotAPI.fetch('/api/v1/users', {
+            method: 'POST',
+            body: JSON.stringify({
+                full_name: document.getElementById('uName').value.trim(),
+                email: document.getElementById('uEmail').value.trim(),
+                role: document.getElementById('uRole').value,
+                password: document.getElementById('uPass').value
+            })
+        });
+        WareSotAPI.showToast(res.message || 'User provisioned.', 'success');
+        setTimeout(() => window.location.href = '/admin/users', 350);
     }
 </script>
 {% endblock %}

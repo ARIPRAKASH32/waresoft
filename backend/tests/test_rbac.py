@@ -24,9 +24,9 @@ def test_rbac_endpoints_enforce_permissions(client, app, auth_factory):
     assert client.get("/api/v1/roles").status_code == 401
     assert client.post("/api/v1/roles", json={"name": "auditor"}).status_code == 401
 
-    _, dev_headers = auth_factory("dev@waresoft.dev", "developer")
-    _, pm_headers = auth_factory("pm@waresoft.dev", "project_manager")
-    _, admin_headers = auth_factory("admin@waresoft.dev", "admin")
+    _, dev_headers = auth_factory("dev@waresot.dev", "developer")
+    _, pm_headers = auth_factory("pm@waresot.dev", "project_manager")
+    _, admin_headers = auth_factory("admin@waresot.dev", "admin")
 
     # Developer lacks rbac:read and rbac:manage
     assert client.get("/api/v1/roles", headers=dev_headers).status_code == 403

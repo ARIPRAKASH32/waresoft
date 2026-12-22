@@ -2,7 +2,7 @@
 
 
 def test_quotation_line_items_server_side_totals_and_scoping(client, auth_factory):
-    _, finance_headers = auth_factory("finance@waresoft.dev", "finance")
+    _, finance_headers = auth_factory("finance@waresot.dev", "finance")
     _, c1_headers = auth_factory("c1@acme.io", "client")
     _, c2_headers = auth_factory("c2@other.io", "client")
 

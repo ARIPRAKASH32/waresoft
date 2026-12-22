@@ -1,59 +1,59 @@
 /**
- * WareSoft DevNexus Design System Tokens (Floating Obsidian Pill + Cobalt/Cyan)
- * Strict 4px Scale | Surface Ramp Matched to Floating Pill Header (#0B1020 -> #121828 -> #22293B)
+ * WareSot DevNexus Design System Tokens (Light Ink & Paper Studio + Geometric Type)
+ * Strict 4px Scale | Calm Alabaster Canvas (#F5F7FA -> #FFFFFF -> #ECEFF4) + Deep Ink (#111827)
  */
 
 :root {
-    /* ─── Color Ramp: Obsidian Midnight Surfaces ─── */
-    --ws-bg-canvas:       #0B1020; /* Outer deep midnight canvas */
-    --ws-bg-surface-1:    #121828; /* Floating pill header, sidebar, cards */
-    --ws-bg-surface-2:    #22293B; /* Nested header pills, table headers, kanban lanes */
-    --ws-bg-surface-3:    #2B354E; /* Hover step & active control surface */
-    --ws-bg-elevated:     #161E31; /* Dropdowns & popovers */
-    --ws-bg-input:        #0D1326; /* Input fields inside cards */
-    --ws-bg-navy:         #0B1020;
+    /* ─── Color Ramp: Light Ink & Paper Studio ─── */
+    --ws-bg-canvas:       #F5F7FA; /* Alabaster page background */
+    --ws-bg-surface-1:    #FFFFFF; /* Floating pill header, sidebar, cards */
+    --ws-bg-surface-2:    #ECEFF4; /* Raised rows, table headers, kanban lanes */
+    --ws-bg-surface-3:    #E2E8F0; /* Hover step & active control surface */
+    --ws-bg-elevated:     #FFFFFF; /* Dropdowns & popovers */
+    --ws-bg-input:        #FFFFFF; /* Input fields inside cards */
+    --ws-bg-navy:         #111827; /* Deep ink contrast */
 
-    /* ─── Brand Accents (#3B82F6 Cobalt + #06B6D4 Cyan) ─── */
-    --ws-brand-navy:      #0B1020;
-    --ws-brand-blue:      #3B82F6;
-    --ws-brand-blue-strong:#2563EB;
-    --ws-brand-blue-hover:#3B82F6;
-    --ws-brand-blue-ink:  #60A5FA; /* Accessible blue ink on dark */
-    --ws-brand-blue-soft: rgba(59, 130, 246, 0.16);
+    /* ─── Brand Accents (#2563EB Cobalt + #0D9488 Teal) ─── */
+    --ws-brand-navy:      #111827;
+    --ws-brand-blue:      #2563EB;
+    --ws-brand-blue-strong:#1D4ED8;
+    --ws-brand-blue-hover:#1E40AF;
+    --ws-brand-blue-ink:  #1D4ED8; /* 4.5:1+ contrast cobalt ink on white */
+    --ws-brand-blue-soft: rgba(37, 99, 235, 0.10);
 
-    --ws-brand-cyan:      #06B6D4;
-    --ws-brand-cyan-ink:  #22D3EE; /* Accessible cyan ink on dark */
-    --ws-brand-cyan-soft: rgba(6, 182, 212, 0.15);
+    --ws-brand-cyan:      #0D9488;
+    --ws-brand-cyan-ink:  #0F766E; /* 4.5:1+ contrast teal ink on white */
+    --ws-brand-cyan-soft: rgba(13, 148, 136, 0.10);
 
-    /* ─── Semantic Roles Mapped Strictly to Cobalt & Cyan ─── */
-    --ws-signal-success:      #22D3EE; /* Electric Cyan on dark */
-    --ws-signal-success-soft: rgba(6, 182, 212, 0.15);
+    /* ─── Semantic Roles Toned for Light Paper Studio ─── */
+    --ws-signal-success:      #16A34A;
+    --ws-signal-success-soft: rgba(22, 163, 74, 0.10);
 
-    --ws-signal-warning:      #60A5FA; /* Cobalt Blue on dark */
-    --ws-signal-warning-soft: rgba(59, 130, 246, 0.15);
+    --ws-signal-warning:      #D97706;
+    --ws-signal-warning-soft: rgba(217, 119, 6, 0.12);
 
-    --ws-signal-danger:       #F8FAFC; /* Crisp High-Contrast Off-White for critical tags */
-    --ws-signal-danger-soft:  rgba(255, 255, 255, 0.10);
+    --ws-signal-danger:       #DC2626;
+    --ws-signal-danger-soft:  rgba(220, 38, 38, 0.10);
 
-    --ws-signal-info:         #3B82F6;
-    --ws-signal-info-soft:    rgba(59, 130, 246, 0.15);
+    --ws-signal-info:         #2563EB;
+    --ws-signal-info-soft:    rgba(37, 99, 235, 0.10);
 
-    /* ─── Quiet Hairlines & Borders on Dark ─── */
-    --ws-border-quiet:    rgba(255, 255, 255, 0.08);
-    --ws-border-subtle:   rgba(255, 255, 255, 0.13);
-    --ws-border-focus:    rgba(59, 130, 246, 0.55);
-    --ws-border-cyan:     rgba(6, 182, 212, 0.35);
+    /* ─── Quiet Hairlines & Borders on Light ─── */
+    --ws-border-quiet:    rgba(17, 24, 39, 0.08);
+    --ws-border-subtle:   rgba(17, 24, 39, 0.14);
+    --ws-border-focus:    rgba(37, 99, 235, 0.45);
+    --ws-border-cyan:     rgba(13, 148, 136, 0.35);
 
-    /* ─── Typography: 3 Calm Text Roles ─── */
-    --ws-text-primary:    #F8FAFC;
-    --ws-text-secondary:  #94A3B8;
-    --ws-text-muted:      #78869B;
-    --ws-text-inverse:    #0B1020;
+    /* ─── Typography: 3 Calm Ink Text Roles ─── */
+    --ws-text-primary:    #111827;
+    --ws-text-secondary:  #4B5565;
+    --ws-text-muted:      #6B7487;
+    --ws-text-inverse:    #FFFFFF;
 
-    /* ─── Single Cohesive Font Family: DM Sans + System Mono ─── */
-    --ws-font-display:    'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    --ws-font-sans:       'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    --ws-font-mono:       ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    /* ─── Clean Sans Pairing: Space Grotesk + Instrument Sans ─── */
+    --ws-font-display:    'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+    --ws-font-sans:       'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --ws-font-mono:       'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 
     /* ─── Font Scale ─── */
     --ws-text-2xs:        11px;
@@ -95,8 +95,8 @@
                           box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
                           transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
 
-    /* ─── Subtle Dark Elevation Shadows ─── */
-    --ws-shadow-sm:       0 1px 2px rgba(0, 0, 0, 0.35);
-    --ws-shadow-md:       0 8px 24px -4px rgba(0, 0, 0, 0.45);
-    --ws-shadow-lg:       0 20px 44px -8px rgba(0, 0, 0, 0.65);
+    /* ─── Soft Neutral Light Shadows ─── */
+    --ws-shadow-sm:       0 1px 2px rgba(17, 24, 39, 0.05);
+    --ws-shadow-md:       0 8px 20px -4px rgba(17, 24, 39, 0.08), 0 2px 6px rgba(17, 24, 39, 0.04);
+    --ws-shadow-lg:       0 18px 36px -8px rgba(17, 24, 39, 0.12), 0 4px 12px rgba(17, 24, 39, 0.05);
 }

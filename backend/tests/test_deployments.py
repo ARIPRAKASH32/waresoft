@@ -2,9 +2,9 @@
 
 
 def test_releases_deployments_and_rollback_workflow(client, auth_factory):
-    _, devops_headers = auth_factory("devops@waresoft.dev", "devops")
-    _, pm_headers = auth_factory("pm@waresoft.dev", "project_manager")
-    _, qa_headers = auth_factory("qa@waresoft.dev", "qa_engineer")
+    _, devops_headers = auth_factory("devops@waresot.dev", "devops")
+    _, pm_headers = auth_factory("pm@waresot.dev", "project_manager")
+    _, qa_headers = auth_factory("qa@waresot.dev", "qa_engineer")
     _, c1_headers = auth_factory("c1@acme.io", "client")
 
     c1_id = client.post(
@@ -60,7 +60,7 @@ def test_releases_deployments_and_rollback_workflow(client, auth_factory):
     # DevOps promotes production deployment to healthy -> release becomes released
     healthy = client.patch(
         f"/api/v1/deployments/{dep['deploy_code']}",
-        json={"status": "healthy", "health_check_url": "https://api.waresoft.dev/api/v1/health"},
+        json={"status": "healthy", "health_check_url": "https://api.waresot.dev/api/v1/health"},
         headers=devops_headers,
     )
     assert healthy.status_code == 200

@@ -2,8 +2,8 @@
 
 
 def test_notifications_dispatch_email_outbox_and_read_states(client, app, auth_factory):
-    _, pm_headers = auth_factory("pm@waresoft.dev", "project_manager")
-    dev_id, dev_headers = auth_factory("dev@waresoft.dev", "developer")
+    _, pm_headers = auth_factory("pm@waresot.dev", "project_manager")
+    dev_id, dev_headers = auth_factory("dev@waresot.dev", "developer")
     c1_id, c1_headers = auth_factory("c1@acme.io", "client")
 
     # Developer lacks notifications:write
@@ -38,7 +38,7 @@ def test_notifications_dispatch_email_outbox_and_read_states(client, app, auth_f
         assert len(outbox) == 1
         assert "\r" not in outbox[0]["subject"]
         assert "\n" not in outbox[0]["subject"]
-        assert outbox[0]["to"] == "dev@waresoft.dev"
+        assert outbox[0]["to"] == "dev@waresot.dev"
 
     # Dev lists unread notifications
     feed = client.get("/api/v1/notifications?unread_only=true", headers=dev_headers)

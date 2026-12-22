@@ -8,7 +8,7 @@ from backend.app.models.operations import SupportTicket
 
 
 def test_sla_metrics_breach_detection_and_compliance(client, app, auth_factory):
-    _, pm_headers = auth_factory("pm@waresoft.dev", "project_manager")
+    _, pm_headers = auth_factory("pm@waresot.dev", "project_manager")
     _, c1_headers = auth_factory("c1@acme.io", "client")
 
     c1_id = client.post(

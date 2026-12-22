@@ -10,15 +10,17 @@
         <main class="dashboard-main">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
                 <div>
-                    <div class="d-flex align-items-center gap-3 mb-1">
-                        <h1 class="fs-4 fw-semibold ws-text-ink m-0">Cloud Ops, SLA &amp; Billing Hub</h1>
-                        <span class="ws-status-inline font-monospace" style="font-size: 11px;"><span class="status-dot status-dot-live"></span> 99.98% SLA</span>
-                    </div>
-                    <p class="ws-text-secondary small m-0">Manage environment deployments, tagged releases, SLA tickets, and milestone escrow invoices.</p>
+                    <h1 class="fs-4 fw-semibold ws-text-ink m-0">Cloud Ops, SLA &amp; Billing Hub</h1>
                 </div>
+                {% if has_perm('deployments:trigger') %}
                 <button class="ws-btn ws-btn-primary ws-btn-sm" onclick="triggerDeploy('staging')">
                     <i class="bi bi-cloud-arrow-up"></i> Deploy Staging
                 </button>
+                {% elif not is_authenticated %}
+                <a href="/auth" class="ws-btn ws-btn-primary ws-btn-sm">
+                    <i class="bi bi-box-arrow-in-right"></i> Sign In to Operate
+                </a>
+                {% endif %}
             </div>
 
             <!-- Unified Workspace Tab Bar -->
@@ -40,45 +42,25 @@
             <!-- TAB 1: CI/CD Deployments -->
             <div id="ops-deployments" class="ops-pane {% if active_tab|default('deployments') != 'deployments' %}d-none{% endif %}">
                 <div class="row g-4 mb-4">
+                    {% for env_key, env_title, btn_label in [('local', 'Development Cluster', 'Deploy Local'), ('staging', 'Staging Pre-Prod', 'Deploy Staging'), ('production', 'Production Cloud', 'Promote Prod')] %}
+                    {% set latest = env_latest.get(env_key) %}
                     <div class="col-md-4">
                         <div class="ws-opp-card">
                             <div>
                                 <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <span class="small fw-medium ws-text-muted">Development</span>
-                                    <span class="ws-pill ws-pill-success">Healthy</span>
+                                    <span class="small fw-medium ws-text-muted">{{ env_key|title }}</span>
+                                    <span class="ws-pill ws-pill-success">{{ (latest.status if latest else 'ready')|title }}</span>
                                 </div>
-                                <h4 class="ws-text-ink fs-6 fw-semibold mb-1">Development Cluster</h4>
-                                <p class="ws-text-muted small font-monospace mb-3">dev-941a2b &bull; 8m ago</p>
+                                <h4 class="ws-text-ink fs-6 fw-semibold mb-3">{{ env_title }}</h4>
                             </div>
-                            <button class="ws-btn ws-btn-secondary ws-btn-sm w-100" onclick="triggerDeploy('development')">Redeploy Dev</button>
+                            {% if has_perm('deployments:trigger') %}
+                            <button class="ws-btn {{ 'ws-btn-navy' if env_key == 'production' else ('ws-btn-primary' if env_key == 'staging' else 'ws-btn-secondary') }} ws-btn-sm w-100" onclick="triggerDeploy('{{ env_key }}')">{{ btn_label }}</button>
+                            {% else %}
+                            <a href="/auth" class="ws-btn ws-btn-outline ws-btn-sm w-100">Sign In Required</a>
+                            {% endif %}
                         </div>
                     </div>
-                    <div class="col-md-4">
-                        <div class="ws-opp-card">
-                            <div>
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <span class="small fw-medium ws-text-blue">Staging</span>
-                                    <span class="ws-pill ws-pill-success">Healthy</span>
-                                </div>
-                                <h4 class="ws-text-ink fs-6 fw-semibold mb-1">Staging Pre-Prod</h4>
-                                <p class="ws-text-muted small font-monospace mb-3">v2.4.2-rc1 &bull; 2h ago</p>
-                            </div>
-                            <button class="ws-btn ws-btn-primary ws-btn-sm w-100" onclick="triggerDeploy('staging')">Promote to Staging</button>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="ws-opp-card">
-                            <div>
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <span class="small fw-medium ws-text-ink">Production</span>
-                                    <span class="ws-status-inline"><span class="status-dot status-dot-live"></span> Live</span>
-                                </div>
-                                <h4 class="ws-text-ink fs-6 fw-semibold mb-1">Production Edge</h4>
-                                <p class="ws-text-muted small font-monospace mb-3">{{ system_status.version }} ({{ system_status.commit }})</p>
-                            </div>
-                            <button class="ws-btn ws-btn-navy ws-btn-sm w-100" onclick="triggerDeploy('production')">Promote Prod</button>
-                        </div>
-                    </div>
+                    {% endfor %}
                 </div>
 
                 <div class="ws-table-container">
@@ -92,12 +74,16 @@
                             </tr>
                         </thead>
                         <tbody id="deployHistoryBody">
+                            {% for d in deployments %}
                             <tr>
-                                <td class="font-monospace ws-text-cyan fw-semibold">DEP-8840</td>
-                                <td><span class="ws-pill ws-pill-navy">Production</span></td>
-                                <td class="font-monospace">9b10618</td>
-                                <td><span class="ws-pill ws-pill-success">Deployed</span></td>
+                                <td class="tabular-nums ws-text-cyan fw-semibold">{{ d.deploy_code }}</td>
+                                <td><span class="ws-pill ws-pill-navy">{{ d.environment|title }}</span></td>
+                                <td class="tabular-nums">{{ d.commit_sha }}</td>
+                                <td><span class="ws-pill {% if d.status == 'healthy' %}ws-pill-success{% else %}ws-pill-warning{% endif %}">{{ d.status|title }}</span></td>
                             </tr>
+                            {% else %}
+                            <tr><td colspan="4" class="text-center ws-text-muted py-4">No deployments recorded yet.</td></tr>
+                            {% endfor %}
                         </tbody>
                     </table>
                 </div>
@@ -106,42 +92,74 @@
             <!-- TAB 2: Release History -->
             <div id="ops-releases" class="ops-pane {% if active_tab != 'releases' %}d-none{% endif %}">
                 <div class="d-flex flex-column gap-3" style="max-width: 820px;">
+                    {% for r in releases %}
                     <div class="ws-card p-4">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="ws-pill ws-pill-navy">v2.4.2 (Current)</span>
-                            <span class="font-monospace ws-text-muted small">Nov 27, 2026</span>
+                            <span class="ws-pill ws-pill-navy">{{ r.version_tag }} ({{ r.status|title }})</span>
+                            <span class="tabular-nums ws-text-muted small">{{ r.commit_sha }}</span>
                         </div>
-                        <h4 class="ws-text-ink fs-6 fw-semibold mt-2">Calm Juspay Blend UI &amp; 8-Workspace Consolidation</h4>
-                        <p class="ws-text-secondary small m-0">Unified 40 routes into 8 cohesive tabbed workspaces with quiet hairline typography.</p>
+                        <p class="ws-text-secondary small m-0 mt-2">{{ r.changelog }}</p>
                     </div>
+                    {% else %}
+                    <div class="ws-card p-4 small ws-text-muted">No software releases tagged yet.</div>
+                    {% endfor %}
                 </div>
             </div>
 
             <!-- TAB 3: SLA Maintenance -->
             <div id="ops-maintenance" class="ops-pane {% if active_tab != 'maintenance' %}d-none{% endif %}">
+                {% if has_perm('tickets:write') and projects %}
+                <div class="d-flex justify-content-end mb-3">
+                    <button type="button" class="ws-btn ws-btn-primary ws-btn-sm" onclick="document.getElementById('newTicketForm').classList.toggle('d-none')">
+                        <i class="bi bi-plus-lg"></i> Open Support Ticket
+                    </button>
+                </div>
+                <form id="newTicketForm" class="ws-card p-3 mb-3 d-none" onsubmit="handleCreateTicket(event)">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-4">
+                            <label class="ws-label" for="tktSubject">Subject</label>
+                            <input type="text" id="tktSubject" class="ws-input" placeholder="Issue summary" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="ws-label" for="tktProject">Project</label>
+                            <select id="tktProject" class="ws-select">
+                                {% for p in projects %}
+                                <option value="{{ p.id }}">{{ p.code }}: {{ p.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="ws-label" for="tktDesc">Description</label>
+                            <input type="text" id="tktDesc" class="ws-input" placeholder="Minimum 5 chars" minlength="5" required>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="ws-btn ws-btn-navy ws-btn-sm w-100">Create</button>
+                        </div>
+                    </div>
+                </form>
+                {% endif %}
+
                 <div class="ws-table-container">
                     <table class="ws-table">
                         <thead>
                             <tr>
                                 <th>Ticket #</th>
-                                <th>Client &amp; Summary</th>
+                                <th>Summary</th>
                                 <th>Priority</th>
                                 <th>Status</th>
                             </tr>
                         </thead>
                         <tbody>
+                            {% for t in tickets %}
                             <tr>
-                                <td class="font-monospace ws-text-cyan fw-semibold">#3041</td>
-                                <td class="ws-text-ink fw-medium">FinTech Global &bull; Edge Timeout on APAC Settlement Gateway</td>
-                                <td><span class="ws-pill ws-pill-danger">P1 (2H SLA)</span></td>
-                                <td><span class="ws-pill ws-pill-warning">Investigating</span></td>
+                                <td class="tabular-nums ws-text-cyan fw-semibold">{{ t.ticket_code }}</td>
+                                <td class="ws-text-ink fw-medium">{{ t.subject }}</td>
+                                <td><span class="ws-pill {% if t.priority == 'P1' %}ws-pill-danger{% else %}ws-pill-warning{% endif %}">{{ t.priority }} ({{ t.sla_target_hours }}H SLA)</span></td>
+                                <td><span class="ws-pill ws-pill-telemetry">{{ t.status|replace('_', ' ')|title }}</span></td>
                             </tr>
-                            <tr>
-                                <td class="font-monospace ws-text-cyan fw-semibold">#3038</td>
-                                <td class="ws-text-ink fw-medium">Logix Worldwide &bull; MQTT Reconnect Jitter on Sensor v4</td>
-                                <td><span class="ws-pill ws-pill-warning">P2 (8H SLA)</span></td>
-                                <td><span class="ws-pill ws-pill-telemetry">Patch Ready</span></td>
-                            </tr>
+                            {% else %}
+                            <tr><td colspan="4" class="text-center ws-text-muted py-4">No support tickets found.</td></tr>
+                            {% endfor %}
                         </tbody>
                     </table>
                 </div>
@@ -161,20 +179,25 @@
                             </tr>
                         </thead>
                         <tbody>
+                            {% for inv in invoices %}
                             <tr>
-                                <td class="font-monospace ws-text-cyan fw-semibold">INV-2048</td>
-                                <td class="ws-text-ink fw-medium">FinTech Global &bull; Milestone 2 Webhook Core</td>
-                                <td class="font-monospace fw-semibold">$22,000</td>
-                                <td><span class="ws-pill ws-pill-warning">Due Dec 10</span></td>
-                                <td><button class="ws-btn ws-btn-primary ws-btn-sm" onclick="WareSoftAPI.showToast('Escrow invoice settlement opened', 'success')">Settle</button></td>
+                                <td class="tabular-nums ws-text-cyan fw-semibold">{{ inv.invoice_number }}</td>
+                                <td class="ws-text-ink fw-medium">{{ inv.summary }}</td>
+                                <td class="tabular-nums fw-semibold">{{ inv.total_usd }}</td>
+                                <td><span class="ws-pill {% if inv.status == 'paid' %}ws-pill-success{% else %}ws-pill-warning{% endif %}">{{ inv.status|title }}</span></td>
+                                <td>
+                                    {% if inv.status != 'paid' and has_perm('payments:write') %}
+                                    <button type="button" class="ws-btn ws-btn-primary ws-btn-sm" onclick="settleInvoice('{{ inv.invoice_number }}', {{ inv.remaining_cents }})">Settle</button>
+                                    {% elif inv.status == 'paid' %}
+                                    <button type="button" class="ws-btn ws-btn-secondary ws-btn-sm" onclick="window.print()">Print PDF</button>
+                                    {% else %}
+                                    <span class="small ws-text-muted">{{ inv.due_date }}</span>
+                                    {% endif %}
+                                </td>
                             </tr>
-                            <tr>
-                                <td class="font-monospace ws-text-cyan fw-semibold">INV-2041</td>
-                                <td class="ws-text-ink fw-medium">FinTech Global &bull; Milestone 1 Blueprint</td>
-                                <td class="font-monospace fw-semibold">$10,000</td>
-                                <td><span class="ws-pill ws-pill-success">Paid</span></td>
-                                <td><button class="ws-btn ws-btn-secondary ws-btn-sm" onclick="window.print()">Print PDF</button></td>
-                            </tr>
+                            {% else %}
+                            <tr><td colspan="5" class="text-center ws-text-muted py-4">No invoices generated yet.</td></tr>
+                            {% endfor %}
                         </tbody>
                     </table>
                 </div>
@@ -186,25 +209,55 @@
 
 {% block scripts %}
 <script>
+    const defaultProjectId = {{ projects[0].id if projects else 'null' }};
+
     function switchOpsTab(tab, btn) {
         document.querySelectorAll('.ops-pane').forEach(p => p.classList.add('d-none'));
-        document.getElementById('ops-' + tab).classList.remove('d-none');
+        const pane = document.getElementById('ops-' + tab);
+        if (pane) pane.classList.remove('d-none');
         document.querySelectorAll('.jp-tab-btn').forEach(b => b.classList.remove('active'));
         if (btn) btn.classList.add('active');
     }
 
     async function triggerDeploy(env) {
-        const res = await WareSoftAPI.fetch('/api/deployment/trigger', {
+        if (!defaultProjectId) return;
+        const res = await WareSotAPI.fetch('/api/v1/deployments', {
             method: 'POST',
-            body: JSON.stringify({ environment: env })
+            body: JSON.stringify({ project_id: defaultProjectId, environment: env })
         });
-        WareSoftAPI.showToast(res.message || `Deployment triggered for ${env}`, 'success');
+        WareSotAPI.showToast(res.message || `Deployment triggered for ${env}`, 'success');
+        const dep = res.data && res.data.deployment;
         const tbody = document.getElementById('deployHistoryBody');
-        if (tbody) {
+        if (tbody && dep) {
             const tr = document.createElement('tr');
-            tr.innerHTML = `<td class="font-monospace ws-text-cyan fw-semibold">${res.deployment_id.toUpperCase()}</td><td><span class="ws-pill ws-pill-telemetry">${env.toUpperCase()}</span></td><td class="font-monospace">9b10618</td><td><span class="ws-pill ws-pill-warning">${res.status}</span></td>`;
+            tr.innerHTML = `<td class="tabular-nums ws-text-cyan fw-semibold">${dep.deploy_code}</td><td><span class="ws-pill ws-pill-navy">${dep.environment}</span></td><td class="tabular-nums">${dep.commit_sha}</td><td><span class="ws-pill ws-pill-warning">${dep.status}</span></td>`;
             tbody.prepend(tr);
         }
+    }
+
+    async function handleCreateTicket(e) {
+        e.preventDefault();
+        const res = await WareSotAPI.fetch('/api/v1/tickets', {
+            method: 'POST',
+            body: JSON.stringify({
+                project_id: parseInt(document.getElementById('tktProject').value, 10),
+                subject: document.getElementById('tktSubject').value.trim(),
+                description: document.getElementById('tktDesc').value.trim(),
+                priority: 'P2'
+            })
+        });
+        WareSotAPI.showToast(res.message || 'Support ticket created.', 'success');
+        setTimeout(() => window.location.href = '/operations?tab=maintenance', 350);
+    }
+
+    async function settleInvoice(invNum, amountCents) {
+        const ref = 'TXN-' + Date.now();
+        const res = await WareSotAPI.fetch(`/api/v1/invoices/${encodeURIComponent(invNum)}/payments`, {
+            method: 'POST',
+            body: JSON.stringify({ amount_cents: amountCents, transaction_ref: ref, method: 'ach' })
+        });
+        WareSotAPI.showToast(res.message || 'Payment reconciled.', 'success');
+        setTimeout(() => window.location.href = '/operations?tab=billing', 350);
     }
 </script>
 {% endblock %}

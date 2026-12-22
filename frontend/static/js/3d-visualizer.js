@@ -1,6 +1,6 @@
 /**
- * WareSoft DevNexus 3D Architecture Visualizer (Dark Navy #0B1020 Edition)
- * Precision shaded nodes in #F8FAFC, #3B82F6, and #06B6D4 on #0B1020 canvas
+ * WareSot DevNexus 3D Architecture Visualizer (Light Ink & Paper Studio Edition)
+ * Precision shaded nodes in #111827, #2563EB, and #0D9488 on #F5F7FA canvas
  */
 
 window.initDevNexus3D = function(containerId) {
@@ -28,7 +28,7 @@ window.initDevNexus3D = function(containerId) {
     keyLight.position.set(8, 12, 10);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x06B6D4, 0.65);
+    const rimLight = new THREE.DirectionalLight(0x0D9488, 0.55);
     rimLight.position.set(-8, -6, 6);
     scene.add(rimLight);
 
@@ -37,22 +37,22 @@ window.initDevNexus3D = function(containerId) {
 
     const ringGeo = new THREE.TorusGeometry(4.2, 0.025, 12, 72);
     const ringMat = new THREE.MeshBasicMaterial({
-        color: 0x334155,
+        color: 0xCBD5E1,
         transparent: true,
-        opacity: 0.75
+        opacity: 0.85
     });
     const ringMesh = new THREE.Mesh(ringGeo, ringMat);
     ringMesh.rotation.x = Math.PI / 2.6;
     networkGroup.add(ringMesh);
 
     const nodeCoords = [
-        { name: 'Gateway',   x: 0,    y: 0,    z: 0,    color: 0xF8FAFC, size: 0.78 },
-        { name: 'Auth',      x: -3.8, y: 1.9,  z: 1.1,  color: 0x06B6D4, size: 0.52 },
-        { name: 'Projects',  x: 3.9,  y: 1.8,  z: -0.9, color: 0x3B82F6, size: 0.58 },
-        { name: 'Kanban',    x: 3.1,  y: -2.2, z: 1.4,  color: 0x06B6D4, size: 0.50 },
-        { name: 'QA & CI',   x: -3.3, y: -1.9, z: -1.0, color: 0x3B82F6, size: 0.46 },
-        { name: 'Telemetry', x: 0.1,  y: 3.3,  z: 0.4,  color: 0x06B6D4, size: 0.44 },
-        { name: 'Billing',   x: -0.2, y: -3.2, z: -0.4, color: 0x94A3B8, size: 0.44 }
+        { name: 'Gateway',   x: 0,    y: 0,    z: 0,    color: 0x111827, size: 0.78 },
+        { name: 'Auth',      x: -3.8, y: 1.9,  z: 1.1,  color: 0x0D9488, size: 0.52 },
+        { name: 'Projects',  x: 3.9,  y: 1.8,  z: -0.9, color: 0x2563EB, size: 0.58 },
+        { name: 'Kanban',    x: 3.1,  y: -2.2, z: 1.4,  color: 0x0D9488, size: 0.50 },
+        { name: 'QA & CI',   x: -3.3, y: -1.9, z: -1.0, color: 0x2563EB, size: 0.46 },
+        { name: 'Telemetry', x: 0.1,  y: 3.3,  z: 0.4,  color: 0x0D9488, size: 0.44 },
+        { name: 'Billing',   x: -0.2, y: -3.2, z: -0.4, color: 0x64748B, size: 0.44 }
     ];
 
     const spheres = [];

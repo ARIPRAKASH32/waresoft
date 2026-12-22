@@ -1,10 +1,27 @@
 /**
- * WareSoft DevNexus API & Interface Handlers
- * Centralized fetch client, error boundaries, toast notifications and sidebar state
+ * WareSot Core API Client
+ * CSRF-aware fetch wrapper, authentication flows, toast alerts, and workspace UI helpers
  */
 
-const WareSoftAPI = (function() {
-    // ─── Toast System ───
+const WareSotAPI = (function() {
+    const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+    function getCsrfToken() {
+        const meta = document.querySelector('meta[name="csrf-token"]');
+        return meta ? meta.getAttribute('content') || '' : '';
+    }
+
+    function setCsrfToken(token) {
+        if (!token) return;
+        let meta = document.querySelector('meta[name="csrf-token"]');
+        if (!meta) {
+            meta = document.createElement('meta');
+            meta.setAttribute('name', 'csrf-token');
+            document.head.appendChild(meta);
+        }
+        meta.setAttribute('content', token);
+    }
+
     function showToast(message, type = 'info') {
         const container = document.getElementById('toast-container');
         if (!container) return;
@@ -35,7 +52,7 @@ const WareSoftAPI = (function() {
                     <i class="bi ${iconMap[type] || iconMap.info} fs-6"></i>
                     <span class="fw-medium">${message}</span>
                 </div>
-                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
             </div>
         `;
 
@@ -46,71 +63,114 @@ const WareSoftAPI = (function() {
         }, 4000);
     }
 
-    // ─── Centralized Fetch Wrapper ───
-    async function request(url, options = {}) {
-        const defaultHeaders = {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-        };
-
-        const config = {
-            ...options,
-            headers: {
-                ...defaultHeaders,
-                ...(options.headers || {})
-            }
-        };
-
+    async function refreshCsrfToken() {
         try {
-            const response = await fetch(url, config);
-            const data = await response.json().catch(() => ({}));
-
-            if (!response.ok) {
-                const errorMsg = data.message || `Request failed with status ${response.status}`;
-                showToast(errorMsg, 'danger');
-                throw new Error(errorMsg);
-            }
-
-            return data;
-        } catch (error) {
-            console.error('[WareSoftAPI Error]', error);
-            throw error;
+            const resp = await fetch('/api/v1/auth/csrf-token', { credentials: 'same-origin' });
+            const json = await resp.json().catch(() => ({}));
+            const token = json && json.data && json.data.csrf_token;
+            if (token) setCsrfToken(token);
+            return token || '';
+        } catch {
+            return '';
         }
     }
 
-    // ─── Auth Handlers ───
-    async function login(email, password) {
-        try {
-            const res = await request('/api/auth/login', {
-                method: 'POST',
-                body: JSON.stringify({ email, password })
-            });
-            if (res.success) {
-                showToast('Authentication successful. Redirecting...', 'success');
-                setTimeout(() => {
-                    window.location.href = res.redirect || '/projects';
-                }, 500);
-            }
-            return res;
-        } catch (err) {
-            // Handled in request
+    async function request(url, options = {}) {
+        const method = (options.method || 'GET').toUpperCase();
+        const headers = {
+            'Accept': 'application/json',
+            ...(options.headers || {})
+        };
+        if (!(options.body instanceof FormData) && !headers['Content-Type']) {
+            headers['Content-Type'] = 'application/json';
         }
+        if (!SAFE_METHODS.has(method)) {
+            let csrf = getCsrfToken();
+            if (!csrf) csrf = await refreshCsrfToken();
+            if (csrf) headers['X-CSRF-Token'] = csrf;
+        }
+
+        const config = {
+            ...options,
+            method,
+            credentials: 'same-origin',
+            headers
+        };
+
+        let response = await fetch(url, config);
+        let data = await response.json().catch(() => ({}));
+
+        // Retry once with refreshed CSRF token if session rotated
+        if (response.status === 403 && !SAFE_METHODS.has(method) && (data.message || '').includes('X-CSRF-Token')) {
+            const fresh = await refreshCsrfToken();
+            if (fresh) {
+                config.headers['X-CSRF-Token'] = fresh;
+                response = await fetch(url, config);
+                data = await response.json().catch(() => ({}));
+            }
+        }
+
+        if (!response.ok) {
+            const errorMsg = (data && data.message) || `Request failed (${response.status})`;
+            if (!options.silentError) {
+                showToast(errorMsg, 'danger');
+            }
+            const err = new Error(errorMsg);
+            err.status = response.status;
+            err.payload = data;
+            throw err;
+        }
+
+        return data;
+    }
+
+    async function login(email, password, nextUrl = '') {
+        const res = await request('/api/v1/auth/login', {
+            method: 'POST',
+            body: JSON.stringify({ email, password, next: nextUrl })
+        });
+        await refreshCsrfToken();
+        showToast('Signed in successfully. Redirecting...', 'success');
+        const target = (res && res.redirect) || '/projects';
+        setTimeout(() => {
+            window.location.href = target;
+        }, 350);
+        return res;
+    }
+
+    async function register(payload, nextUrl = '') {
+        const res = await request('/api/v1/auth/register', {
+            method: 'POST',
+            body: JSON.stringify(payload)
+        });
+        await login(payload.email, payload.password, nextUrl);
+        return res;
+    }
+
+    async function forgotPassword(email) {
+        return request('/api/v1/auth/forgot-password', {
+            method: 'POST',
+            body: JSON.stringify({ email })
+        });
+    }
+
+    async function resetPassword(token, newPassword) {
+        return request('/api/v1/auth/reset-password', {
+            method: 'POST',
+            body: JSON.stringify({ token, new_password: newPassword })
+        });
     }
 
     async function logout() {
         try {
-            const res = await request('/api/auth/logout', { method: 'POST' });
-            if (res.success) {
-                window.location.href = res.redirect || '/login';
-            }
-        } catch (err) {
+            const res = await request('/api/v1/auth/logout', { method: 'POST', silentError: true });
+            window.location.href = (res && res.redirect) || '/login';
+        } catch {
             window.location.href = '/login';
         }
     }
 
-    // ─── UI Listeners ───
     document.addEventListener('DOMContentLoaded', () => {
-        // Mobile Sidebar or Public Drawer Toggle
         const toggleBtn = document.getElementById('sidebarToggle');
         const closeBtn = document.getElementById('sidebarCloseBtn');
         const sidebar = document.getElementById('appSidebar');
@@ -131,7 +191,6 @@ const WareSoftAPI = (function() {
             });
         }
 
-        // Dashboard Command Search (Cmd+K / Filterable Quick Jump)
         const cmdInput = document.getElementById('workspaceCmdInput');
         const cmdResults = document.getElementById('workspaceCmdResults');
         if (cmdInput && cmdResults) {
@@ -160,10 +219,9 @@ const WareSoftAPI = (function() {
             });
         }
 
-        // Interactive 3D Perspective Tilt on Showcase, Architecture & Project Cards
         if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            document.querySelectorAll('.ws-tilt-3d, .ws-opp-card, .ws-card-interactive, .jp-code-explorer').forEach(card => {
-                const maxTilt = (card.id === 'hero-render-pane' || card.classList.contains('jp-code-explorer')) ? 2.8 : 4.5;
+            document.querySelectorAll('.ws-opp-card, .ws-card-interactive, .jp-code-explorer').forEach(card => {
+                const maxTilt = card.classList.contains('jp-code-explorer') ? 2.2 : 3.5;
                 card.addEventListener('mousemove', (e) => {
                     const rect = card.getBoundingClientRect();
                     if (!rect.width || !rect.height) return;
@@ -190,14 +248,11 @@ const WareSoftAPI = (function() {
         fetch: request,
         showToast,
         login,
+        register,
+        forgotPassword,
+        resetPassword,
         logout
     };
 })();
 
-window.WareSoftAPI = WareSoftAPI;
-
-window.selectClusterRegion = function(label, zone) {
-    const el = document.getElementById('activeRegionLabel');
-    if (el) el.textContent = label;
-    WareSoftAPI.showToast(`Switched active cluster edge to ${label} (${zone})`, 'info');
-};
+window.WareSotAPI = WareSotAPI;

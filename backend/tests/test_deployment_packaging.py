@@ -17,7 +17,7 @@ def test_docker_and_documentation_artifacts_exist():
 
     with open(dockerfile, encoding="utf-8") as fh:
         df_text = fh.read()
-        assert "USER waresoft" in df_text
+        assert "USER waresot" in df_text
         assert "gunicorn" in df_text
         assert "HEALTHCHECK" in df_text
 

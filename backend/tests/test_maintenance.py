@@ -2,8 +2,8 @@
 
 
 def test_support_tickets_and_internal_comment_redaction(client, auth_factory):
-    _, pm_headers = auth_factory("pm@waresoft.dev", "project_manager")
-    dev_id, dev_headers = auth_factory("dev@waresoft.dev", "developer")
+    _, pm_headers = auth_factory("pm@waresot.dev", "project_manager")
+    dev_id, dev_headers = auth_factory("dev@waresot.dev", "developer")
     _, c1_headers = auth_factory("c1@acme.io", "client")
     _, c2_headers = auth_factory("c2@other.io", "client")
 

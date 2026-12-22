@@ -37,7 +37,7 @@ def _get_or_create_role(role_name: str) -> Role:
 
 
 def register_user(data: dict) -> tuple[User, str]:
-    """Register a new WareSoft user account with scrypt hashing and default role."""
+    """Register a new WareSot user account with scrypt hashing and default role."""
     email = validate_email(data.get("email", ""))
     password = data.get("password") or ""
     if len(password) < 8:
@@ -94,7 +94,7 @@ def sync_session_user(user: User) -> None:
         "role": primary_role,
         "roles": user.role_names,
         "avatar": user.avatar_initials,
-        "active_project": "WareSoft Core",
+        "active_project": "WareSot Core",
     }
 
 

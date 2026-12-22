@@ -1,55 +1,26 @@
 <footer class="ws-footer">
     <div class="content-container">
-        <div class="row g-4 py-5 border-bottom" style="border-color: var(--ws-border-quiet) !important;">
-            <div class="col-lg-5 col-md-6">
-                <div class="d-flex align-items-center gap-2 mb-3">
+        <div class="row g-4 py-4 border-bottom align-items-center" style="border-color: var(--ws-border-quiet) !important;">
+            <div class="col-md-4">
+                <a href="/" class="ws-brand-link">
                     <span class="ws-brand-icon">
-                        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="WareSoft Logo" width="24" height="24" style="display: block;">
+                        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="WareSot Logo" width="24" height="24" style="display: block;">
                     </span>
                     <span class="fw-semibold ws-text-ink fs-6">{{ app_name }}</span>
-                </div>
-                <p class="ws-text-secondary small mb-3" style="max-width: 340px;">
-                    Unified software delivery operating system. Orchestrating requirements, sprints, automated QA, deployments, and milestone escrow in one calm interface.
-                </p>
-                <span class="ws-status-inline">
-                    <span class="status-dot status-dot-live"></span>
-                    All systems operational &middot; 99.98% uptime
-                </span>
+                </a>
             </div>
-
-            <div class="col-lg-2 col-md-3 col-6">
-                <div class="ws-text-ink small fw-semibold mb-3">Workspaces</div>
-                <ul class="list-unstyled small d-flex flex-column gap-2">
-                    <li><a href="/admin" class="ws-text-secondary text-decoration-none hover-ink">Command & Analytics</a></li>
-                    <li><a href="/client" class="ws-text-secondary text-decoration-none hover-ink">Client & Commercial</a></li>
-                    <li><a href="/projects" class="ws-text-secondary text-decoration-none hover-ink">Projects & Kanban</a></li>
-                    <li><a href="/developer" class="ws-text-secondary text-decoration-none hover-ink">Engineering & QA</a></li>
-                </ul>
-            </div>
-
-            <div class="col-lg-2 col-md-3 col-6">
-                <div class="ws-text-ink small fw-semibold mb-3">Operations</div>
-                <ul class="list-unstyled small d-flex flex-column gap-2">
-                    <li><a href="/operations?tab=deployments" class="ws-text-secondary text-decoration-none hover-ink">CI/CD Releases</a></li>
-                    <li><a href="/operations?tab=maintenance" class="ws-text-secondary text-decoration-none hover-ink">SLA Maintenance</a></li>
-                    <li><a href="/operations?tab=billing" class="ws-text-secondary text-decoration-none hover-ink">Billing & Escrow</a></li>
-                    <li><a href="/account" class="ws-text-secondary text-decoration-none hover-ink">Account & Alerts</a></li>
-                </ul>
-            </div>
-
-            <div class="col-lg-3 col-md-6">
-                <div class="ws-text-ink small fw-semibold mb-3">Trust & Security</div>
-                <ul class="list-unstyled small d-flex flex-column gap-2 ws-text-muted">
-                    <li>SOC2 Type II Certified</li>
-                    <li>HIPAA & ISO 27001 Ready</li>
-                    <li>256-Bit TLS Encryption</li>
-                </ul>
+            <div class="col-md-8 d-flex flex-wrap justify-content-md-end gap-4 small">
+                <a href="/projects" class="ws-text-secondary text-decoration-none hover-ink">Projects</a>
+                <a href="/client" class="ws-text-secondary text-decoration-none hover-ink">Clients</a>
+                <a href="/developer" class="ws-text-secondary text-decoration-none hover-ink">Engineering</a>
+                <a href="/operations" class="ws-text-secondary text-decoration-none hover-ink">Operations</a>
+                <a href="/admin" class="ws-text-secondary text-decoration-none hover-ink">Admin</a>
+                <a href="/account" class="ws-text-secondary text-decoration-none hover-ink">Account</a>
             </div>
         </div>
 
-        <div class="d-flex flex-column flex-sm-row align-items-center justify-content-between py-4 ws-text-muted small">
-            <div>&copy; 2026 WareSoft Engineering Inc.</div>
-            <div class="font-monospace" style="font-size: 11px;">{{ app_name }} {{ system_status.version }} &bull; Calm Blend UI</div>
+        <div class="d-flex flex-column flex-sm-row align-items-center justify-content-between py-3 ws-text-muted small">
+            <div>&copy; 2026 WareSot</div>
         </div>
     </div>
 </footer>

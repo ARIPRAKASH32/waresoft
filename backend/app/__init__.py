@@ -1,4 +1,4 @@
-"""Application factory, security middleware, and blueprint registry for WareSoft."""
+"""Application factory, security middleware, and blueprint registry for WareSot."""
 
 import logging
 import os
@@ -165,7 +165,7 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
 
     @app.cli.command("seed-rbac")
     def seed_rbac_command():
-        """Populate default WareSoft RBAC roles and permissions."""
+        """Populate default WareSot RBAC roles and permissions."""
         from backend.app.services.rbac_service import seed_rbac
 
         summary = seed_rbac(commit=True)
@@ -185,7 +185,7 @@ def create_app(config_name: str | None = None, overrides: dict | None = None) ->
         return ok(
             {
                 "status": "ok" if db_status == "connected" else "degraded",
-                "service": "waresoft-backend",
+                "service": "waresot-backend",
                 "environment": app.config.get("ENV_NAME", "development"),
                 "version": app.config.get("API_VERSION", "v1"),
                 "database": {"dialect": dialect, "status": db_status},

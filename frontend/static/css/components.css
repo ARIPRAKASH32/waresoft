@@ -1,5 +1,5 @@
 /**
- * WareSoft DevNexus Components Library (Calm Juspay Blend Aesthetic)
+ * WareSot DevNexus Components Library (Calm Juspay Blend Aesthetic)
  * Airy spacing, quiet hairline divisions, unified tab bars, subtle motion
  */
 
@@ -180,12 +180,12 @@
     color: var(--ws-text-primary);
 }
 
-/* ─── Juspay Developer Studio API Explorer (#0B1020 Surface) ─── */
+/* ─── Developer Studio API Explorer (Crisp Ink Terminal Window) ─── */
 .jp-code-explorer {
-    background-color: var(--ws-bg-surface-1);
+    background-color: #0F172A;
     border-radius: var(--ws-radius-lg);
     overflow: hidden;
-    border: 1px solid var(--ws-border-subtle);
+    border: 1px solid rgba(15, 23, 42, 0.16);
     box-shadow: var(--ws-shadow-lg);
 }
 
@@ -194,6 +194,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 12px 16px;
+    background-color: #161F33;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     gap: 8px;
     flex-wrap: wrap;
@@ -203,7 +204,7 @@
     background: transparent;
     border: 1px solid transparent;
     color: #94A3B8;
-    font-family: var(--ws-font-mono);
+    font-family: var(--ws-font-sans);
     font-size: 11px;
     padding: 5px 10px;
     border-radius: var(--ws-radius-xs);
@@ -216,8 +217,8 @@
 }
 
 .jp-code-tab.active {
-    background-color: rgba(59, 130, 246, 0.16);
-    border-color: rgba(59, 130, 246, 0.45);
+    background-color: rgba(37, 99, 235, 0.24);
+    border-color: rgba(96, 165, 250, 0.45);
     color: #FFFFFF;
 }
 
@@ -225,14 +226,14 @@
     padding: 20px;
     margin: 0;
     color: #E2E8F0;
-    font-family: var(--ws-font-mono);
+    font-family: var(--ws-font-sans);
     font-size: 12px;
     line-height: 1.6;
     overflow-x: auto;
     min-height: 220px;
 }
 
-/* ─── Buttons (Unified Cobalt / Cyan / Dark Pill System) ─── */
+/* ─── Buttons (Light Ink Primary + Cobalt Accent + Clean Secondary) ─── */
 .ws-btn {
     display: inline-flex;
     align-items: center;
@@ -257,58 +258,69 @@
     transform: scale(0.98);
 }
 
-.ws-btn-primary,
-.ws-btn-navy {
-    background-color: var(--ws-brand-blue-strong);
-    border-color: rgba(96, 165, 250, 0.45);
+.ws-btn-primary {
+    background-color: var(--ws-brand-blue);
+    border-color: var(--ws-brand-blue-strong);
     color: #FFFFFF;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 12px rgba(37, 99, 235, 0.24);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 2px 6px rgba(37, 99, 235, 0.20);
 }
 
-.ws-btn-primary:hover,
-.ws-btn-navy:hover {
-    background-color: var(--ws-brand-blue);
-    border-color: var(--ws-brand-blue-ink);
+.ws-btn-primary:hover {
+    background-color: var(--ws-brand-blue-strong);
+    border-color: var(--ws-brand-blue-hover);
     color: #FFFFFF;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 16px rgba(59, 130, 246, 0.34);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 4px 12px rgba(37, 99, 235, 0.28);
+}
+
+.ws-btn-navy {
+    background-color: var(--ws-brand-navy);
+    border-color: #1F2937;
+    color: #FFFFFF;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 6px rgba(17, 24, 39, 0.18);
+}
+
+.ws-btn-navy:hover {
+    background-color: #1F2937;
+    border-color: #111827;
+    color: #FFFFFF;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 12px rgba(17, 24, 39, 0.24);
 }
 
 .ws-btn-secondary {
     background-color: var(--ws-bg-surface-2);
-    border-color: rgba(255, 255, 255, 0.12);
+    border-color: var(--ws-border-subtle);
     color: var(--ws-text-primary);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .ws-btn-secondary:hover, .ws-btn-secondary.active {
     background-color: var(--ws-bg-surface-3);
-    border-color: rgba(96, 165, 250, 0.45);
-    color: #FFFFFF;
+    border-color: rgba(17, 24, 39, 0.22);
+    color: var(--ws-text-primary);
 }
 
 .ws-btn-outline {
-    background-color: var(--ws-bg-surface-2);
-    border-color: rgba(255, 255, 255, 0.12);
+    background-color: var(--ws-bg-surface-1);
+    border-color: var(--ws-border-subtle);
     color: var(--ws-text-primary);
 }
 
 .ws-btn-outline:hover {
-    background-color: var(--ws-bg-surface-3);
-    border-color: var(--ws-brand-cyan);
-    color: var(--ws-brand-cyan-ink);
+    background-color: var(--ws-bg-surface-2);
+    border-color: var(--ws-brand-blue);
+    color: var(--ws-brand-blue-ink);
 }
 
 .ws-btn-cyan {
     background-color: var(--ws-brand-cyan);
-    border-color: rgba(34, 211, 238, 0.55);
-    color: #0B1020;
+    border-color: var(--ws-brand-cyan-ink);
+    color: #FFFFFF;
     font-weight: 600;
 }
 
 .ws-btn-cyan:hover {
     background-color: var(--ws-brand-cyan-ink);
     border-color: var(--ws-brand-cyan-ink);
-    color: #0B1020;
+    color: #FFFFFF;
 }
 
 .ws-btn-sm {
@@ -355,10 +367,10 @@
     display: flex;
     align-items: center;
     background-color: var(--ws-bg-input);
-    border: 1px solid var(--ws-border-quiet);
+    border: 1px solid var(--ws-border-subtle);
     border-radius: 999px;
     padding: 4px 12px 4px 16px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    box-shadow: var(--ws-shadow-sm);
     transition: border-color var(--ws-duration-fast) var(--ws-ease-out),
                 box-shadow var(--ws-duration-fast) var(--ws-ease-out);
 }
@@ -387,8 +399,8 @@
     font-size: var(--ws-text-xs);
     font-weight: 500;
     border-radius: 999px;
-    background-color: rgba(255, 255, 255, 0.03);
-    border: 1px solid var(--ws-border-quiet);
+    background-color: var(--ws-bg-surface-1);
+    border: 1px solid var(--ws-border-subtle);
     color: var(--ws-text-secondary);
     cursor: pointer;
     transition: var(--ws-transition-base);
@@ -396,14 +408,14 @@
 }
 
 .ws-filter-chip:hover {
-    border-color: var(--ws-border-subtle);
-    background-color: rgba(255, 255, 255, 0.06);
+    border-color: rgba(17, 24, 39, 0.24);
+    background-color: var(--ws-bg-surface-2);
     color: var(--ws-text-primary);
 }
 
 .ws-filter-chip.active {
-    background-color: var(--ws-brand-blue-strong);
-    border-color: rgba(96, 165, 250, 0.55);
+    background-color: var(--ws-brand-navy);
+    border-color: var(--ws-brand-navy);
     color: #FFFFFF;
     font-weight: 600;
 }
@@ -516,17 +528,17 @@
     font-size: 11px;
     font-weight: 500;
     line-height: 1.4;
-    background-color: rgba(255, 255, 255, 0.045);
-    border: 1px solid rgba(255, 255, 255, 0.09);
+    background-color: var(--ws-bg-surface-2);
+    border: 1px solid var(--ws-border-quiet);
     color: var(--ws-text-secondary);
     white-space: nowrap;
 }
 
 .ws-pill-telemetry,
 .ws-pill-success {
-    background-color: rgba(255, 255, 255, 0.045);
-    border-color: rgba(255, 255, 255, 0.09);
-    color: #E2E8F0;
+    background-color: rgba(22, 163, 74, 0.08);
+    border-color: rgba(22, 163, 74, 0.22);
+    color: #15803D;
 }
 
 .ws-pill-telemetry::before,
@@ -535,15 +547,15 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background-color: var(--ws-brand-cyan);
+    background-color: var(--ws-signal-success);
     flex-shrink: 0;
 }
 
 .ws-pill-navy,
 .ws-pill-warning {
-    background-color: rgba(255, 255, 255, 0.045);
-    border-color: rgba(255, 255, 255, 0.09);
-    color: #E2E8F0;
+    background-color: rgba(37, 99, 235, 0.08);
+    border-color: rgba(37, 99, 235, 0.20);
+    color: #1D4ED8;
 }
 
 .ws-pill-navy::before,
@@ -552,14 +564,14 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background-color: var(--ws-brand-blue-ink);
+    background-color: var(--ws-brand-blue);
     flex-shrink: 0;
 }
 
 .ws-pill-danger {
-    background-color: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.14);
-    color: #F8FAFC;
+    background-color: rgba(220, 38, 38, 0.08);
+    border-color: rgba(220, 38, 38, 0.22);
+    color: #B91C1C;
 }
 
 .ws-pill-danger::before {
@@ -567,13 +579,13 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background-color: #F8FAFC;
+    background-color: var(--ws-signal-danger);
     flex-shrink: 0;
 }
 
 .ws-pill-muted {
-    background-color: rgba(255, 255, 255, 0.03);
-    border-color: rgba(255, 255, 255, 0.07);
+    background-color: var(--ws-bg-surface-2);
+    border-color: var(--ws-border-quiet);
     color: var(--ws-text-secondary);
 }
 
@@ -586,8 +598,8 @@
 }
 
 .status-dot-live {
-    background-color: var(--ws-brand-cyan);
-    box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.16);
+    background-color: var(--ws-signal-success);
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
 }
 
 /* ─── Equal-Height Metric Boxes ─── */
@@ -621,7 +633,7 @@
 
 .ws-metric-trend {
     font-size: var(--ws-text-xs);
-    font-family: var(--ws-font-mono);
+    font-family: var(--ws-font-sans);
     display: flex;
     align-items: center;
     gap: var(--ws-space-1);
@@ -701,10 +713,10 @@
     box-shadow: 0 0 0 3px var(--ws-brand-blue-soft);
 }
 
-/* ─── Header & Dark Navy #0B1020 Console Topbar ─── */
+/* ─── Header & Light Paper Studio Console Topbar ─── */
 .ws-header {
-    background-color: var(--ws-brand-navy);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background-color: var(--ws-bg-surface-1);
+    border-bottom: 1px solid var(--ws-border-quiet);
     position: sticky;
     top: 0;
     z-index: 1030;
@@ -722,13 +734,13 @@
     min-width: 0;
 }
 
-/* ─── Unified Floating Obsidian Pill Header (All Public & Console Pages) ─── */
+/* ─── Unified Floating Light Paper Pill Header (All Public & Console Pages) ─── */
 .ws-header-floating-wrap {
     position: sticky;
     top: 0;
     z-index: 1030;
     padding: 16px 24px 12px;
-    background-color: rgba(11, 16, 32, 0.86);
+    background-color: rgba(245, 247, 250, 0.85);
     backdrop-filter: blur(12px);
 }
 
@@ -738,9 +750,9 @@
     height: 60px;
     padding: 0 24px;
     background-color: var(--ws-bg-surface-1);
-    border: 1px solid rgba(255, 255, 255, 0.10);
+    border: 1px solid var(--ws-border-quiet);
     border-radius: 999px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 14px 36px -8px rgba(0, 0, 0, 0.72), 0 2px 8px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 10px 30px -8px rgba(17, 24, 39, 0.10), 0 2px 6px rgba(17, 24, 39, 0.04);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -754,13 +766,13 @@
 
 .ws-header-pill .ws-brand-text,
 .ws-header .ws-brand-text {
-    color: #FFFFFF;
+    color: var(--ws-text-primary);
 }
 
 .ws-pill-nav-link {
     background: transparent;
     border: none;
-    color: #E2E8F0;
+    color: var(--ws-text-secondary);
     font-size: var(--ws-text-sm);
     font-weight: 500;
     padding: 6px 4px;
@@ -774,7 +786,7 @@
 }
 
 .ws-pill-nav-link:hover {
-    color: #FFFFFF;
+    color: var(--ws-text-primary);
 }
 
 .ws-region-pill {
@@ -782,12 +794,12 @@
     align-items: center;
     gap: 7px;
     background-color: var(--ws-bg-surface-2);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid var(--ws-border-quiet);
     border-radius: 999px;
     padding: 6px 14px;
     font-size: var(--ws-text-xs);
     font-weight: 500;
-    color: #FFFFFF;
+    color: var(--ws-text-primary);
     cursor: pointer;
     transition: var(--ws-transition-base);
     white-space: nowrap;
@@ -795,14 +807,14 @@
 
 .ws-region-pill:hover {
     background-color: var(--ws-bg-surface-3);
-    border-color: rgba(59, 130, 246, 0.45);
+    border-color: var(--ws-border-subtle);
 }
 
 .ws-contact-cta {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    color: #60A5FA;
+    color: var(--ws-brand-blue-ink);
     font-size: var(--ws-text-sm);
     font-weight: 600;
     text-decoration: none;
@@ -811,7 +823,7 @@
 }
 
 .ws-contact-cta:hover {
-    color: var(--ws-brand-cyan-ink);
+    color: var(--ws-brand-navy);
 }
 
 @media (max-width: 991.98px) {
@@ -836,39 +848,38 @@
     align-items: center;
     gap: 8px;
     background-color: var(--ws-bg-surface-2);
-    border: 1px solid rgba(255, 255, 255, 0.11);
+    border: 1px solid var(--ws-border-quiet);
     border-radius: 999px;
     padding: 0 8px 0 14px;
     height: 38px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
     transition: var(--ws-transition-base);
 }
 
 .jp-cmd-search:focus-within {
-    background-color: var(--ws-bg-surface-3);
-    border-color: rgba(96, 165, 250, 0.55);
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.20);
+    background-color: var(--ws-bg-surface-1);
+    border-color: var(--ws-brand-blue);
+    box-shadow: 0 0 0 3px var(--ws-brand-blue-soft);
 }
 
 .jp-cmd-search input {
     border: none;
     outline: none;
     background: transparent;
-    color: #F8FAFC;
+    color: var(--ws-text-primary);
     font-size: var(--ws-text-xs);
     width: 100%;
 }
 
 .jp-cmd-search input::placeholder {
-    color: #94A3B8;
+    color: var(--ws-text-muted);
 }
 
 .jp-cmd-keycap {
-    font-family: var(--ws-font-mono);
+    font-family: var(--ws-font-sans);
     font-size: 10px;
-    color: #94A3B8;
-    background-color: rgba(11, 16, 32, 0.45);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--ws-text-muted);
+    background-color: var(--ws-bg-surface-1);
+    border: 1px solid var(--ws-border-subtle);
     border-radius: 999px;
     padding: 2px 8px;
     line-height: 1.4;
@@ -881,16 +892,15 @@
     height: 38px;
     border-radius: 50%;
     background-color: var(--ws-bg-surface-2);
-    border-color: rgba(255, 255, 255, 0.11);
-    color: #CBD5E1;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    border-color: var(--ws-border-quiet);
+    color: var(--ws-text-secondary);
 }
 
 .ws-header-pill .ws-icon-btn:hover,
 .ws-header .ws-icon-btn:hover {
     background-color: var(--ws-bg-surface-3);
-    border-color: rgba(96, 165, 250, 0.45);
-    color: #FFFFFF;
+    border-color: var(--ws-border-subtle);
+    color: var(--ws-text-primary);
 }
 
 .ws-notify-dot {
@@ -900,15 +910,14 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background-color: #06B6D4;
-    box-shadow: 0 0 0 2px #22293B;
+    background-color: var(--ws-brand-cyan);
+    box-shadow: 0 0 0 2px #FFFFFF;
 }
 
 .ws-header-pill .ws-user-btn,
 .ws-header .ws-user-btn {
     background-color: var(--ws-bg-surface-2);
-    border-color: rgba(255, 255, 255, 0.12);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    border-color: var(--ws-border-quiet);
 }
 
 .ws-header-pill .ws-user-btn:hover,
@@ -916,20 +925,20 @@
 .ws-header .ws-user-btn:hover,
 .ws-header .ws-user-btn[aria-expanded="true"] {
     background-color: var(--ws-bg-surface-3);
-    border-color: rgba(96, 165, 250, 0.45);
+    border-color: var(--ws-border-subtle);
 }
 
 .ws-header-pill .ws-user-avatar,
 .ws-header .ws-user-avatar {
-    background: radial-gradient(140% 140% at 25% 20%, #3B82F6 0%, #1D4ED8 60%, #1E3A8A 100%);
-    border-color: rgba(147, 197, 253, 0.45);
+    background: var(--ws-brand-navy);
+    border-color: var(--ws-border-subtle);
 }
 
 .ws-header .ws-mobile-toggle,
 .ws-header-pill .ws-mobile-toggle {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.14);
-    color: #FFFFFF;
+    background: var(--ws-bg-surface-2);
+    border-color: var(--ws-border-quiet);
+    color: var(--ws-text-primary);
 }
 
 .jp-cmd-results {
@@ -987,7 +996,7 @@
 .ws-brand-badge {
     font-size: 10px;
     font-weight: 600;
-    font-family: var(--ws-font-mono);
+    font-family: var(--ws-font-sans);
     color: var(--ws-brand-cyan-ink);
     background-color: var(--ws-brand-cyan-soft);
     border: 1px solid rgba(6, 182, 212, 0.28);
@@ -1056,8 +1065,8 @@
     align-items: center;
     gap: 10px;
     height: 40px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.10);
+    background-color: var(--ws-bg-surface-2);
+    border: 1px solid var(--ws-border-quiet);
     border-radius: 999px;
     padding: 4px 12px 4px 4px;
     cursor: pointer;
@@ -1065,18 +1074,17 @@
 }
 
 .ws-user-btn:hover {
-    border-color: rgba(255, 255, 255, 0.20);
-    background-color: var(--ws-bg-surface-2);
+    border-color: var(--ws-border-subtle);
+    background-color: var(--ws-bg-surface-3);
 }
 
 .ws-user-avatar {
     width: 30px;
     height: 30px;
     border-radius: 50%;
-    background: radial-gradient(140% 140% at 25% 20%, #334155 0%, #162038 75%, #0F172A 100%);
-    border: 1px solid rgba(96, 165, 250, 0.36);
-    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18);
-    color: #F8FAFC;
+    background: var(--ws-brand-navy);
+    border: 1px solid var(--ws-border-subtle);
+    color: #FFFFFF;
     font-family: var(--ws-font-sans);
     font-size: 11px;
     font-weight: 600;
@@ -1095,8 +1103,8 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background-color: #06B6D4;
-    border: 2px solid #0B1020;
+    background-color: var(--ws-signal-success);
+    border: 2px solid #FFFFFF;
 }
 
 .ws-user-meta {
@@ -1110,7 +1118,7 @@
 .ws-user-name {
     font-size: 12.5px;
     font-weight: 600;
-    color: #F8FAFC;
+    color: var(--ws-text-primary);
     line-height: 1.15;
     letter-spacing: -0.01em;
     max-width: 132px;
@@ -1119,21 +1127,21 @@
 .ws-user-role {
     font-size: 10.5px;
     font-weight: 500;
-    color: #94A3B8;
+    color: var(--ws-text-secondary);
     line-height: 1.15;
     max-width: 132px;
 }
 
 .ws-user-chevron {
     font-size: 11px;
-    color: #78869B;
+    color: var(--ws-text-muted);
     transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), color 180ms ease;
     flex-shrink: 0;
 }
 
 .ws-user-btn:hover .ws-user-chevron,
 .ws-user-btn[aria-expanded="true"] .ws-user-chevron {
-    color: #F8FAFC;
+    color: var(--ws-text-primary);
 }
 
 .ws-user-btn[aria-expanded="true"] .ws-user-chevron {
@@ -1142,9 +1150,9 @@
 
 .ws-dropdown-menu {
     background-color: var(--ws-bg-surface-1);
-    border: 1px solid rgba(255, 255, 255, 0.11);
+    border: 1px solid var(--ws-border-subtle);
     border-radius: 14px;
-    box-shadow: 0 20px 44px -8px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.04);
+    box-shadow: var(--ws-shadow-lg);
     padding: 6px;
     min-width: 248px;
 }
@@ -1170,7 +1178,7 @@
 }
 
 .ws-dropdown-menu .dropdown-item:hover {
-    background-color: rgba(255, 255, 255, 0.06);
+    background-color: var(--ws-bg-surface-2);
     color: var(--ws-text-primary);
 }
 
@@ -1306,7 +1314,7 @@
     .ws-filter-panel { width: 100%; position: static; }
 }
 
-/* ─── Full Dark Navy #0B1020 Surface & Control Harmonization ─── */
+/* ─── Light Ink & Paper Studio Control Harmonization ─── */
 .jp-pill-nav {
     background-color: var(--ws-bg-surface-2);
     border: 1px solid var(--ws-border-quiet);
@@ -1321,10 +1329,10 @@
 }
 
 .jp-pill-tab.active {
-    background-color: var(--ws-bg-surface-3);
+    background-color: var(--ws-bg-surface-1);
     color: var(--ws-text-primary);
     box-shadow: var(--ws-shadow-sm);
-    border: 1px solid var(--ws-border-subtle);
+    border: 1px solid var(--ws-border-quiet);
 }
 
 .ws-brand-text {
@@ -1333,7 +1341,7 @@
 
 .ws-brand-badge {
     background-color: var(--ws-brand-blue-soft);
-    border: 1px solid rgba(59, 130, 246, 0.28);
+    border: 1px solid rgba(37, 99, 235, 0.20);
     color: var(--ws-brand-blue-ink);
 }
 
@@ -1372,7 +1380,7 @@
     box-shadow: 0 0 0 3px var(--ws-brand-blue-soft);
 }
 
-/* ─── Subtle Tactile 3D Perspective Hover & Specular Sheen ─── */
+/* ─── Subtle Tactile 3D Perspective Hover & Calm Light Shadow ─── */
 .ws-tilt-3d,
 .ws-opp-card,
 .ws-card-interactive,
@@ -1395,7 +1403,7 @@
     inset: 0;
     border-radius: inherit;
     pointer-events: none;
-    background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(96, 165, 250, 0.13), rgba(6, 182, 212, 0.05) 42%, transparent 72%);
+    background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(37, 99, 235, 0.05), transparent 68%);
     opacity: 0;
     transition: opacity 220ms cubic-bezier(0.16, 1, 0.3, 1);
     z-index: 2;
@@ -1408,9 +1416,9 @@
     transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
                 box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
                 transform 75ms linear;
-    transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translate3d(0, -3px, 6px);
-    border-color: rgba(96, 165, 250, 0.36);
-    box-shadow: 0 22px 44px -10px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(6, 182, 212, 0.16);
+    transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translate3d(0, -2px, 4px);
+    border-color: var(--ws-border-subtle);
+    box-shadow: var(--ws-shadow-lg);
 }
 
 #hero-render-pane.is-tilting {

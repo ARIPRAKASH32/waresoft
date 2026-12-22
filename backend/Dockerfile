@@ -6,7 +6,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-RUN groupadd --system waresoft && useradd --system --gid waresoft --create-home waresoft
+RUN groupadd --system waresot && useradd --system --gid waresot --create-home waresot
 
 COPY backend/requirements.txt ./backend/requirements.txt
 RUN pip install --no-cache-dir --upgrade pip && \
@@ -14,9 +14,9 @@ RUN pip install --no-cache-dir --upgrade pip && \
 
 COPY . .
 
-RUN mkdir -p /app/backend/uploads && chown -R waresoft:waresoft /app
+RUN mkdir -p /app/backend/uploads && chown -R waresot:waresot /app
 
-USER waresoft
+USER waresot
 
 EXPOSE 5000
 

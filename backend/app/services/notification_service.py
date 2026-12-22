@@ -21,7 +21,7 @@ def send_email(recipient_email: str, subject: str, body: str) -> dict:
     """Dispatch an email via SMTP when configured, or capture safely in the in-app outbox."""
     safe_recipient = _strip_header_newlines(recipient_email)
     safe_subject = _strip_header_newlines(subject)
-    sender = _strip_header_newlines(current_app.config.get("MAIL_SENDER", "noreply@waresoft.dev"))
+    sender = _strip_header_newlines(current_app.config.get("MAIL_SENDER", "noreply@waresot.dev"))
 
     suppress = (
         current_app.config.get("TESTING", False)

@@ -2,371 +2,150 @@
 
 {% block content %}
 <div class="public-home">
-    <!-- 1. Juspay-Style Centered Editorial Hero + Wide Product Bezel -->
+    <!-- Hero -->
     <section class="py-5 border-bottom" style="background-color: var(--ws-bg-surface-1); border-color: var(--ws-border-quiet) !important;">
-        <div class="content-container pt-lg-4 pb-lg-2">
-            <div class="text-center mx-auto mb-5" style="max-width: 760px;">
-                <h1 class="display-4 fw-semibold ws-text-ink mb-3" style="letter-spacing: -0.03em; line-height: 1.1;">
+        <div class="content-container pt-lg-3 pb-lg-2">
+            <div class="text-center mx-auto mb-5" style="max-width: 720px;">
+                <h1 class="display-4 fw-semibold ws-text-ink mb-4" style="letter-spacing: -0.03em; line-height: 1.1;">
                     Software delivery, engineered for enterprise scale.
                 </h1>
 
-                <p class="ws-text-secondary lead fs-6 mx-auto mb-4" style="line-height: 1.65; max-width: 580px;">
-                    Unify client requirements, dynamic quotations, sprint kanban, automated QA, and blue/green cloud deployments in one calm operating system.
-                </p>
-
                 <div class="d-flex flex-wrap justify-content-center align-items-center gap-3">
                     <a href="/projects" class="ws-btn ws-btn-navy ws-btn-lg">
-                        Launch Console <i class="bi bi-arrow-right"></i>
+                        Open Projects <i class="bi bi-arrow-right"></i>
                     </a>
+                    {% if is_authenticated %}
                     <a href="/client?tab=submit" class="ws-btn ws-btn-outline ws-btn-lg">
                         Submit Project RFP
                     </a>
+                    {% else %}
+                    <a href="/auth" class="ws-btn ws-btn-outline ws-btn-lg">
+                        Sign In
+                    </a>
+                    {% endif %}
                 </div>
             </div>
 
-            <!-- Wide Product Showcase Bezel -->
-            <div class="jp-showcase-bezel mx-auto mb-5" style="max-width: 1080px;">
-                <div class="jp-bezel-bar">
-                    <div class="d-flex align-items-center gap-2 font-monospace small ws-text-secondary">
-                        <span class="status-dot status-dot-live"></span>
-                        <span>WARESOFT // UNIFIED DELIVERY CONSOLE</span>
-                    </div>
-                    <div class="jp-pill-nav p-1">
-                        <button type="button" class="jp-pill-tab active py-1 px-2" id="btnHeroRender" onclick="toggleHeroMode('render')">3D Studio</button>
-                        <button type="button" class="jp-pill-tab py-1 px-2" id="btnHeroWebgl" onclick="toggleHeroMode('webgl')">Live WebGL</button>
-                    </div>
-                </div>
-
-                <div class="row g-0 align-items-stretch">
-                    <!-- Left: 3D Architecture Visual / Interactive WebGL -->
-                    <div class="col-lg-7 border-end" style="border-color: var(--ws-border-quiet) !important; background-color: var(--ws-bg-canvas);">
-                        <div id="hero-render-pane" class="h-100 ws-tilt-3d overflow-hidden">
-                            <img src="{{ url_for('static', filename='images/platform-architecture.jpg') }}"
-                                 alt="WareSoft Service Architecture 3D Isometric Hardware Nodes"
-                                 class="w-100 h-100 d-block"
-                                 style="min-height: 320px; max-height: 360px; object-fit: cover;">
-                        </div>
-                        <div id="hero-3d-visualizer" class="d-none" style="width: 100%; height: 360px; cursor: grab; background-color: var(--ws-bg-canvas);"></div>
-                    </div>
-
-                    <!-- Right: Live Console Telemetry Snapshot -->
-                    <div class="col-lg-5 p-4 d-flex flex-column justify-content-between" style="background-color: var(--ws-bg-surface-1);">
-                        <div>
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <span class="ws-text-muted small font-monospace">Active Cluster</span>
-                                <span class="ws-status-inline"><span class="status-dot status-dot-live"></span> 99.98% SLA</span>
-                            </div>
-                            <h5 class="ws-text-ink fw-semibold mb-3">NX-101: Payment Router Core</h5>
-
-                            <div class="p-3 ws-surface-subtle mb-3">
-                                <div class="d-flex justify-content-between small mb-2">
-                                    <span class="ws-text-secondary">Sprint 4 Adherence</span>
-                                    <span class="font-monospace ws-text-blue fw-semibold">82%</span>
-                                </div>
-                                <div class="progress" style="height: 6px; background-color: var(--ws-border-quiet);">
-                                    <div class="progress-bar" style="width: 82%; background-color: var(--ws-brand-blue);"></div>
-                                </div>
-                            </div>
-
-                            <div class="d-flex flex-column gap-2 small">
-                                <div class="d-flex justify-content-between py-2 border-bottom" style="border-color: var(--ws-border-quiet) !important;">
-                                    <span class="ws-text-muted">Production Release</span>
-                                    <span class="font-monospace ws-text-ink">{{ system_status.version }} ({{ system_status.commit }})</span>
-                                </div>
-                                <div class="d-flex justify-content-between py-2 border-bottom" style="border-color: var(--ws-border-quiet) !important;">
-                                    <span class="ws-text-muted">Automated QA Gate</span>
-                                    <span class="font-monospace" style="color: var(--ws-signal-success);">301 / 312 Passed</span>
-                                </div>
-                                <div class="d-flex justify-content-between py-2">
-                                    <span class="ws-text-muted">Milestone Escrow</span>
-                                    <span class="font-monospace ws-text-cyan fw-semibold">$45,000 Verified</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="pt-3 mt-3 border-top d-flex justify-content-between align-items-center" style="border-color: var(--ws-border-quiet) !important;">
-                            <span class="ws-text-muted small font-monospace">14ms Edge Latency</span>
-                            <a href="/projects?tab=kanban" class="small fw-semibold">Inspect Kanban &rarr;</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 2. Enterprise Trust Logo Strip (Juspay Style) -->
-            <div class="text-center pt-2 pb-4">
-                <div class="ws-text-muted small font-monospace mb-2" style="font-size: 11px;">TRUSTED BY HIGH-THROUGHPUT ENGINEERING TEAMS</div>
-                <div class="jp-logo-strip">
-                    <span class="jp-logo-item"><i class="bi bi-bank2"></i> FINTECH GLOBAL</span>
-                    <span class="jp-logo-item"><i class="bi bi-truck"></i> LOGIX WORLDWIDE</span>
-                    <span class="jp-logo-item"><i class="bi bi-heart-pulse"></i> AEGIS HEALTH</span>
-                    <span class="jp-logo-item"><i class="bi bi-airplane"></i> TRAVELBASE</span>
-                    <span class="jp-logo-item"><i class="bi bi-hdd-network"></i> NEXUS CLOUD</span>
-                </div>
-            </div>
-
-            <!-- 3. Hairline-Separated Global Scale Metrics -->
             <div class="jp-stat-strip mt-2">
                 <div class="jp-stat-cell">
-                    <div class="ws-metric-label">Production Uptime SLA</div>
-                    <div class="ws-metric-value ws-text-ink">99.98%</div>
-                    <div class="ws-metric-trend" style="color: var(--ws-signal-success);">Past 365 days verified</div>
+                    <div class="ws-metric-label">Active Projects</div>
+                    <div class="ws-metric-value ws-text-ink tabular-nums">{{ metrics.projects_count }}</div>
                 </div>
                 <div class="jp-stat-cell">
-                    <div class="ws-metric-label">Active Cloud Clusters</div>
-                    <div class="ws-metric-value ws-text-blue">48</div>
-                    <div class="ws-metric-trend ws-text-muted">+12% quarter over quarter</div>
+                    <div class="ws-metric-label">Tasks Completed</div>
+                    <div class="ws-metric-value ws-text-blue tabular-nums">{{ metrics.tasks_done }} / {{ metrics.tasks_total }}</div>
                 </div>
                 <div class="jp-stat-cell">
-                    <div class="ws-metric-label">Sprint Adherence</div>
-                    <div class="ws-metric-value ws-text-cyan">94.2%</div>
-                    <div class="ws-metric-trend ws-text-muted">On-time milestone sign-off</div>
+                    <div class="ws-metric-label">Healthy Deployments</div>
+                    <div class="ws-metric-value ws-text-cyan tabular-nums">{{ metrics.healthy_deploys }}</div>
                 </div>
                 <div class="jp-stat-cell">
-                    <div class="ws-metric-label">Escrow Protected</div>
-                    <div class="ws-metric-value ws-text-ink">$1.84M</div>
-                    <div class="ws-metric-trend ws-text-muted">Milestone-backed billing</div>
+                    <div class="ws-metric-label">Active Contracts</div>
+                    <div class="ws-metric-value ws-text-ink tabular-nums">{{ metrics.portfolio_usd }}</div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- 4. Modular Product Suite Switcher & Architecture Cards -->
+    <!-- Active Software Portfolio -->
     <section id="solutions" class="py-5 border-bottom" style="background-color: var(--ws-bg-canvas); border-color: var(--ws-border-quiet) !important;">
-        <div class="content-container py-lg-3">
-            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-4 mb-4">
-                <div style="max-width: 560px;">
-                    <span class="ws-eyebrow mb-2">Modular suite</span>
-                    <h2 class="ws-text-ink fw-semibold mb-2">Every stage of delivery, built as one ecosystem.</h2>
-                    <p class="ws-text-secondary small m-0">Select a capability to inspect how clients, engineers, QA, and cloud ops work in sync.</p>
-                </div>
-
-                <div class="jp-pill-nav">
-                    <button class="jp-pill-tab active" onclick="switchShowcaseTab('intake', this)">01 Intake &amp; Proposals</button>
-                    <button class="jp-pill-tab" onclick="switchShowcaseTab('delivery', this)">02 Sprint Kanban</button>
-                    <button class="jp-pill-tab" onclick="switchShowcaseTab('quality', this)">03 QA &amp; Deployments</button>
-                    <button class="jp-pill-tab" onclick="switchShowcaseTab('escrow', this)">04 Escrow &amp; SLA</button>
-                </div>
+        <div class="content-container py-lg-2">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+                <h2 class="ws-text-ink fw-semibold fs-3 m-0">Active Software Projects</h2>
+                <a href="/projects" class="ws-btn ws-btn-secondary ws-btn-sm">View All <i class="bi bi-arrow-right"></i></a>
             </div>
 
-            <div class="jp-showcase-bezel p-4 p-md-5 mb-5">
-                <div id="showcase-intake" class="showcase-pane row align-items-center g-4">
-                    <div class="col-lg-6">
-                        <span class="ws-eyebrow mb-2">Client &amp; Commercial</span>
-                        <h3 class="ws-text-ink fw-semibold mb-3">Structured RFP Intake &amp; Instant Line-Item Proposals</h3>
-                        <p class="ws-text-secondary small mb-4" style="line-height: 1.65;">
-                            Clients submit technical specifications through a guided intake form, collaborate in clarification threads, and execute digital sign-off on milestone proposals.
-                        </p>
-                        <a href="/client" class="ws-btn ws-btn-primary ws-btn-sm">Open Client Workspace <i class="bi bi-arrow-right"></i></a>
-                    </div>
-                    <div class="col-lg-6">
-                        <div class="ws-surface-subtle p-4">
-                            <div class="d-flex justify-content-between align-items-center pb-3 mb-3 border-bottom" style="border-color: var(--ws-border-quiet) !important;">
-                                <span class="font-monospace small ws-text-ink fw-semibold">QT-1041 // FinTech Router</span>
-                                <span class="ws-status-inline"><span class="status-dot status-dot-live"></span> $45,000 Escrow</span>
-                            </div>
-                            <div class="d-flex justify-content-between small py-2 ws-text-secondary">
-                                <span>Phase 1: Architecture &amp; Schemas</span>
-                                <span class="font-monospace ws-text-ink">$10,000</span>
-                            </div>
-                            <div class="d-flex justify-content-between small py-2 ws-text-secondary">
-                                <span>Phase 2: Gateway &amp; Webhooks</span>
-                                <span class="font-monospace ws-text-ink">$22,000</span>
-                            </div>
-                            <div class="d-flex justify-content-between small py-2 ws-text-secondary">
-                                <span>Phase 3: Automated QA &amp; Deploy</span>
-                                <span class="font-monospace ws-text-ink">$13,000</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="showcase-delivery" class="showcase-pane row align-items-center g-4 d-none">
-                    <div class="col-lg-6">
-                        <span class="ws-eyebrow mb-2">Delivery studio</span>
-                        <h3 class="ws-text-ink fw-semibold mb-3">Drag-and-Drop Sprint Kanban &amp; Milestone Tracking</h3>
-                        <p class="ws-text-secondary small mb-4" style="line-height: 1.65;">
-                            Switch seamlessly between Projects Directory, Sprint Kanban, Milestones, Task Backlog, and Team Bandwidth inside one unified workspace.
-                        </p>
-                        <a href="/projects?tab=kanban" class="ws-btn ws-btn-primary ws-btn-sm">Open Sprint Kanban <i class="bi bi-arrow-right"></i></a>
-                    </div>
-                    <div class="col-lg-6">
-                        <div class="rounded overflow-hidden border" style="border-color: var(--ws-border-quiet) !important;">
-                            <img src="{{ url_for('static', filename='images/sprint-workflow.jpg') }}"
-                                 alt="Deterministic Sprint Scheduling Hardware Rails"
-                                 class="w-100 d-block"
-                                 style="height: 220px; object-fit: cover;">
-                        </div>
-                    </div>
-                </div>
-
-                <div id="showcase-quality" class="showcase-pane row align-items-center g-4 d-none">
-                    <div class="col-lg-6">
-                        <span class="ws-eyebrow mb-2">Engineering &amp; QA</span>
-                        <h3 class="ws-text-ink fw-semibold mb-3">GitHub PR Sync, Defect Matrix &amp; Blue/Green Releases</h3>
-                        <p class="ws-text-secondary small mb-4" style="line-height: 1.65;">
-                            Track every pull request, run regression suites before staging promotion, and trigger zero-downtime cloud rollouts directly from the engineering cockpit.
-                        </p>
-                        <a href="/developer" class="ws-btn ws-btn-primary ws-btn-sm">Open Engineering Hub <i class="bi bi-arrow-right"></i></a>
-                    </div>
-                    <div class="col-lg-6">
-                        <div class="ws-surface-subtle p-4 font-monospace small">
-                            <div class="d-flex justify-content-between py-1">
-                                <span class="ws-text-secondary">Regression Suite</span>
-                                <span style="color: var(--ws-signal-success);">301 / 312 PASS</span>
-                            </div>
-                            <div class="d-flex justify-content-between py-1">
-                                <span class="ws-text-secondary">Edge Cluster</span>
-                                <span class="ws-text-cyan">PROD {{ system_status.version }} (Healthy)</span>
-                            </div>
-                            <div class="d-flex justify-content-between py-1">
-                                <span class="ws-text-secondary">OWASP Audit</span>
-                                <span style="color: var(--ws-signal-success);">0 Critical Findings</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="showcase-escrow" class="showcase-pane row align-items-center g-4 d-none">
-                    <div class="col-lg-6">
-                        <span class="ws-eyebrow mb-2">Cloud ops &amp; billing</span>
-                        <h3 class="ws-text-ink fw-semibold mb-3">Automated SLA Monitoring &amp; Milestone Escrow Invoices</h3>
-                        <p class="ws-text-secondary small mb-4" style="line-height: 1.65;">
-                            Monitor post-launch production SLAs, inspect diagnostic telemetry traces, and settle milestone-verified invoices with full audit logs.
-                        </p>
-                        <a href="/operations" class="ws-btn ws-btn-primary ws-btn-sm">Open Cloud Ops &amp; Billing <i class="bi bi-arrow-right"></i></a>
-                    </div>
-                    <div class="col-lg-6">
-                        <div class="rounded overflow-hidden border" style="border-color: var(--ws-border-quiet) !important;">
-                            <img src="{{ url_for('static', filename='images/cloud-vault.jpg') }}"
-                                 alt="Anodized Cloud Infrastructure & Security Vault"
-                                 class="w-100 d-block"
-                                 style="height: 220px; object-fit: cover;">
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 3-Column Visual Architecture Showcase Cards -->
             <div class="row g-4">
-                <div class="col-md-4">
-                    <div class="ws-card p-0 overflow-hidden h-100 ws-card-interactive">
-                        <img src="{{ url_for('static', filename='images/platform-architecture.jpg') }}" alt="Service Mesh Architecture" class="w-100 d-block" style="height: 180px; object-fit: cover;">
-                        <div class="p-4">
-                            <div class="font-monospace ws-text-cyan small mb-1">01 // ARCHITECTURE</div>
-                            <h5 class="ws-text-ink fs-6 fw-semibold mb-2">Distributed Service Fabric</h5>
-                            <p class="ws-text-secondary small m-0">Modular microservices connected by low-latency event streams and verified API contracts.</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="ws-card p-0 overflow-hidden h-100 ws-card-interactive">
-                        <img src="{{ url_for('static', filename='images/sprint-workflow.jpg') }}" alt="Sprint Delivery Rails" class="w-100 d-block" style="height: 180px; object-fit: cover;">
-                        <div class="p-4">
-                            <div class="font-monospace ws-text-blue small mb-1">02 // EXECUTION</div>
-                            <h5 class="ws-text-ink fs-6 fw-semibold mb-2">Deterministic Sprint Rails</h5>
-                            <p class="ws-text-secondary small m-0">Precision task alignment across Kanban lanes, milestone gates, and peer-reviewed PRs.</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="ws-card p-0 overflow-hidden h-100 ws-card-interactive">
-                        <img src="{{ url_for('static', filename='images/cloud-vault.jpg') }}" alt="Security Vault & Escrow" class="w-100 d-block" style="height: 180px; object-fit: cover;">
-                        <div class="p-4">
-                            <div class="font-monospace ws-text-ink small mb-1">03 // COMPLIANCE</div>
-                            <h5 class="ws-text-ink fs-6 fw-semibold mb-2">Cloud Vault &amp; Escrow</h5>
-                            <p class="ws-text-secondary small m-0">SOC2 Type II encrypted telemetry, automated backups, and milestone-backed invoicing.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- 5. Juspay Developer Studio & Live API Contract Explorer -->
-    <section id="developers" class="py-5 border-bottom" style="background-color: var(--ws-bg-surface-1); border-color: var(--ws-border-quiet) !important;">
-        <div class="content-container py-lg-3">
-            <div class="row g-5 align-items-center">
-                <div class="col-lg-5">
-                    <span class="ws-eyebrow mb-2">Developer studio</span>
-                    <h2 class="ws-text-ink fw-semibold mb-3">Built for developers. Integrated with WareSoft APIs.</h2>
-                    <p class="ws-text-secondary small mb-4" style="line-height: 1.65;">
-                        Every frontend workspace communicates cleanly through JSON REST contracts with role-based middleware, Fetch error boundaries, and deterministic schema validation.
-                    </p>
-                    <div class="d-flex flex-column gap-2 small ws-text-secondary mb-4">
-                        <div><i class="bi bi-check2-circle me-2" style="color: var(--ws-brand-blue);"></i>Zero hardcoded mock state on API routes</div>
-                        <div><i class="bi bi-check2-circle me-2" style="color: var(--ws-brand-cyan);"></i>GPG-signed commits &amp; GitHub PR diff tracking</div>
-                        <div><i class="bi bi-check2-circle me-2" style="color: var(--ws-signal-success);"></i>100% route &amp; contract test coverage</div>
-                    </div>
-                    <div class="d-flex gap-2">
-                        <a href="/developer" class="ws-btn ws-btn-primary ws-btn-sm">Engineering Cockpit</a>
-                        <a href="/developer/github" class="ws-btn ws-btn-secondary ws-btn-sm">GitHub Sync</a>
-                    </div>
-                </div>
-
-                <div class="col-lg-7">
-                    <div class="jp-code-explorer">
-                        <div class="jp-code-header">
-                            <div class="d-flex gap-1 flex-wrap">
-                                <button type="button" class="jp-code-tab active" onclick="selectApiContract('requirements', this)">GET /api/requirements</button>
-                                <button type="button" class="jp-code-tab" onclick="selectApiContract('kanban', this)">GET /api/kanban/tasks</button>
-                                <button type="button" class="jp-code-tab" onclick="selectApiContract('deploy', this)">POST /api/deployment/trigger</button>
+                {% for proj in projects[:3] %}
+                <div class="col-lg-4 col-md-6">
+                    <div class="ws-opp-card h-100">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="ws-opp-org"><i class="bi bi-building ws-text-muted"></i> {{ proj.client_name }}</span>
+                                <span class="ws-pill ws-pill-telemetry">{{ proj.sprint_label }}</span>
                             </div>
-                            <button type="button" class="ws-btn ws-btn-cyan ws-btn-sm" onclick="testLiveEndpoint()">
-                                <i class="bi bi-play-fill"></i> Test Live API
-                            </button>
+                            <h4 class="ws-text-ink fs-6 fw-semibold mb-3">{{ proj.name }}</h4>
+                            <div class="d-flex flex-wrap gap-2 mb-4">
+                                <span class="ws-meta-tag">{{ proj.tech_stack }}</span>
+                                <span class="ws-meta-tag tabular-nums">{{ proj.budget_usd }}</span>
+                            </div>
                         </div>
-                        <pre class="jp-code-body" id="apiExplorerOutput">{
-  "endpoint": "/api/requirements",
-  "method": "GET",
-  "description": "Retrieve active RFP pipeline and client scope allocations",
-  "sample_response": {
-    "requirements": [
-      { "id": 1041, "title": "Cloud Native Payment Gateway", "status": "Under Review" },
-      { "id": 1040, "title": "Warehouse IoT Telemetry Hub", "status": "Approved" }
-    ]
-  }
-}</pre>
+                        <div>
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span class="ws-text-muted">Progress</span>
+                                <span class="tabular-nums ws-text-ink fw-semibold">{{ proj.progress_pct }}%</span>
+                            </div>
+                            <div class="progress mb-3" style="height: 5px; background-color: var(--ws-border-quiet);">
+                                <div class="progress-bar" style="width: {{ proj.progress_pct }}%; background-color: var(--ws-brand-blue);"></div>
+                            </div>
+                            <a href="/projects/{{ proj.id }}" class="ws-btn ws-btn-outline ws-btn-sm w-100">Open Workspace</a>
+                        </div>
                     </div>
                 </div>
+                {% else %}
+                <div class="col-12">
+                    <div class="ws-card p-4 text-center ws-text-secondary small">No active projects yet.</div>
+                </div>
+                {% endfor %}
             </div>
         </div>
     </section>
 
-    <!-- 6. Calm Consultation & Brief Section -->
-    <section id="contact" class="py-5" style="background-color: var(--ws-bg-canvas);">
-        <div class="content-container py-lg-3">
-            <div class="row g-5 align-items-center">
-                <div class="col-lg-5">
-                    <span class="ws-eyebrow mb-2">Initiate delivery</span>
-                    <h2 class="ws-text-ink fw-semibold mb-3">Start a project or request an architecture review.</h2>
-                    <p class="ws-text-secondary small mb-4" style="line-height: 1.65;">
-                        Our engineering leads respond within 1 business day with a structured delivery roadmap, team allocation model, and transparent milestone quote.
-                    </p>
-                    <div class="d-flex flex-column gap-2 small ws-text-secondary font-monospace">
-                        <div><i class="bi bi-envelope me-2 ws-text-blue"></i>engineering@waresoft.dev</div>
-                        <div><i class="bi bi-shield-check me-2" style="color: var(--ws-signal-success);"></i>Mutual NDA from first brief</div>
+    <!-- Live API Explorer -->
+    <section id="developers" class="py-5 border-bottom" style="background-color: var(--ws-bg-surface-1); border-color: var(--ws-border-quiet) !important;">
+        <div class="content-container py-lg-2">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                <h2 class="ws-text-ink fw-semibold fs-3 m-0">API Explorer</h2>
+                <div class="d-flex gap-2">
+                    <a href="/developer" class="ws-btn ws-btn-primary ws-btn-sm">Engineering</a>
+                    <a href="/operations" class="ws-btn ws-btn-secondary ws-btn-sm">Operations</a>
+                </div>
+            </div>
+
+            <div class="jp-code-explorer">
+                <div class="jp-code-header">
+                    <div class="d-flex gap-1 flex-wrap">
+                        <button type="button" class="jp-code-tab active" onclick="selectApiContract('requirements', this)">Requirements</button>
+                        <button type="button" class="jp-code-tab" onclick="selectApiContract('kanban', this)">Kanban Tasks</button>
+                        <button type="button" class="jp-code-tab" onclick="selectApiContract('health', this)">Health</button>
                     </div>
+                    <button type="button" class="ws-btn ws-btn-cyan ws-btn-sm" onclick="testLiveEndpoint()">
+                        <i class="bi bi-play-fill"></i> Run
+                    </button>
+                </div>
+                <pre class="jp-code-body" id="apiExplorerOutput">{{ requirements_preview | tojson(indent=2) }}</pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Project Inquiry -->
+    <section id="contact" class="py-5" style="background-color: var(--ws-bg-canvas);">
+        <div class="content-container py-lg-2">
+            <div class="row g-4 align-items-start">
+                <div class="col-lg-4">
+                    <h2 class="ws-text-ink fw-semibold fs-3 mb-3">Start a project</h2>
+                    <div class="small ws-text-secondary"><i class="bi bi-envelope me-2 ws-text-blue"></i>engineering@waresot.dev</div>
                 </div>
 
-                <div class="col-lg-7">
-                    <div class="ws-card p-4 p-md-5">
+                <div class="col-lg-8">
+                    <div class="ws-card p-4">
                         <form id="homeBriefForm" onsubmit="handleHomeBrief(event)">
                             <div class="row g-3">
                                 <div class="col-md-6">
-                                    <label class="ws-label">Full Name</label>
-                                    <input type="text" class="ws-input" placeholder="Elena Rostova" required>
+                                    <label class="ws-label" for="briefName">Full Name</label>
+                                    <input type="text" class="ws-input" id="briefName" placeholder="Your name" required>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="ws-label">Work Email</label>
-                                    <input type="email" class="ws-input" placeholder="elena@company.com" required>
+                                    <label class="ws-label" for="briefEmail">Work Email</label>
+                                    <input type="email" class="ws-input" id="briefEmail" placeholder="you@company.com" required>
                                 </div>
                                 <div class="col-12">
-                                    <label class="ws-label">Technical Scope Summary</label>
-                                    <textarea class="ws-textarea" rows="3" placeholder="Briefly describe your target system, timeline, or integration goals..." required></textarea>
+                                    <label class="ws-label" for="briefOverview">Project Scope</label>
+                                    <textarea class="ws-textarea" id="briefOverview" rows="3" placeholder="Software requirements and timeline" minlength="10" required></textarea>
                                 </div>
                                 <div class="col-12 d-flex justify-content-end pt-1">
                                     <button type="submit" class="ws-btn ws-btn-navy" id="homeBriefBtn">
-                                        Dispatch Brief <i class="bi bi-arrow-right"></i>
+                                        Submit Brief <i class="bi bi-arrow-right"></i>
                                     </button>
                                 </div>
                             </div>
@@ -381,84 +160,53 @@
 
 {% block scripts %}
 <script>
-    let webglInitialized = false;
     let currentEndpoint = 'requirements';
 
     const apiSnippets = {
-        requirements: {
-            url: '/api/requirements',
-            method: 'GET',
-            preview: `{\n  "endpoint": "/api/requirements",\n  "method": "GET",\n  "description": "Retrieve active RFP pipeline and client scope allocations",\n  "sample_response": {\n    "requirements": [\n      { "id": 1041, "title": "Cloud Native Payment Gateway", "status": "Under Review" },\n      { "id": 1040, "title": "Warehouse IoT Telemetry Hub", "status": "Approved" }\n    ]\n  }\n}`
-        },
-        kanban: {
-            url: '/api/kanban/tasks',
-            method: 'GET',
-            preview: `{\n  "endpoint": "/api/kanban/tasks",\n  "method": "GET",\n  "description": "Fetch live sprint columns and task assignments",\n  "sample_response": {\n    "columns": ["backlog", "in_progress", "code_review", "completed"]\n  }\n}`
-        },
-        deploy: {
-            url: '/api/deployment/trigger',
-            method: 'POST',
-            body: { environment: 'staging' },
-            preview: `{\n  "endpoint": "/api/deployment/trigger",\n  "method": "POST",\n  "payload": { "environment": "staging" },\n  "description": "Promote verified release SHA to target cluster"\n}`
-        }
+        requirements: { url: '/api/requirements', method: 'GET' },
+        kanban: { url: '/api/kanban/tasks', method: 'GET' },
+        health: { url: '/api/v1/health', method: 'GET' }
     };
 
     function selectApiContract(key, btn) {
         currentEndpoint = key;
         document.querySelectorAll('.jp-code-tab').forEach(b => b.classList.remove('active'));
         if (btn) btn.classList.add('active');
-        document.getElementById('apiExplorerOutput').textContent = apiSnippets[key].preview;
+        testLiveEndpoint();
     }
 
     async function testLiveEndpoint() {
         const spec = apiSnippets[currentEndpoint];
         const out = document.getElementById('apiExplorerOutput');
-        out.textContent = `// Fetching ${spec.method} ${spec.url}...`;
-        const opts = spec.method === 'POST'
-            ? { method: 'POST', body: JSON.stringify(spec.body) }
-            : { method: 'GET' };
-        const data = await WareSoftAPI.fetch(spec.url, opts);
-        out.textContent = JSON.stringify(data, null, 2);
-        WareSoftAPI.showToast(`Live ${spec.method} ${spec.url} returned 200 OK`, 'success');
-    }
-
-    function toggleHeroMode(mode) {
-        const renderPane = document.getElementById('hero-render-pane');
-        const webglPane = document.getElementById('hero-3d-visualizer');
-        document.getElementById('btnHeroRender').classList.toggle('active', mode === 'render');
-        document.getElementById('btnHeroWebgl').classList.toggle('active', mode === 'webgl');
-
-        if (mode === 'webgl') {
-            renderPane.classList.add('d-none');
-            webglPane.classList.remove('d-none');
-            if (!webglInitialized && typeof initDevNexus3D === 'function') {
-                initDevNexus3D('hero-3d-visualizer');
-                webglInitialized = true;
-            }
-        } else {
-            webglPane.classList.add('d-none');
-            renderPane.classList.remove('d-none');
+        out.textContent = `Loading ${spec.url}...`;
+        try {
+            const data = await WareSotAPI.fetch(spec.url, { method: spec.method });
+            out.textContent = JSON.stringify(data, null, 2);
+        } catch (err) {
+            out.textContent = JSON.stringify({ error: err.message }, null, 2);
         }
     }
 
-    function switchShowcaseTab(key, btn) {
-        document.querySelectorAll('.showcase-pane').forEach(p => p.classList.add('d-none'));
-        document.getElementById('showcase-' + key).classList.remove('d-none');
-        document.querySelectorAll('#solutions .jp-pill-tab').forEach(b => b.classList.remove('active'));
-        if (btn) btn.classList.add('active');
-    }
-
-    function handleHomeBrief(e) {
+    async function handleHomeBrief(e) {
         e.preventDefault();
         const btn = document.getElementById('homeBriefBtn');
         btn.disabled = true;
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Sending...';
-        setTimeout(() => {
-            WareSoftAPI.showToast('Architecture brief dispatched to engineering leads.', 'success');
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Saving...';
+        try {
+            const res = await WareSotAPI.fetch('/api/public/brief', {
+                method: 'POST',
+                body: JSON.stringify({
+                    name: document.getElementById('briefName').value.trim(),
+                    email: document.getElementById('briefEmail').value.trim(),
+                    overview: document.getElementById('briefOverview').value.trim()
+                })
+            });
+            WareSotAPI.showToast(res.message || 'Brief submitted.', 'success');
             document.getElementById('homeBriefForm').reset();
+        } finally {
             btn.disabled = false;
-            btn.innerHTML = 'Dispatch Brief <i class="bi bi-arrow-right"></i>';
-        }, 600);
+            btn.innerHTML = 'Submit Brief <i class="bi bi-arrow-right"></i>';
+        }
     }
 </script>
 {% endblock %}

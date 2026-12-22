@@ -14,10 +14,10 @@ def test_mysql_uri_escapes_credentials_and_sets_charset():
             "MYSQL_PASSWORD": "p@ss:word/123",
             "MYSQL_HOST": "db.internal",
             "MYSQL_PORT": "3307",
-            "MYSQL_DATABASE": "waresoft_prod",
+            "MYSQL_DATABASE": "waresot_prod",
         }
     )
-    assert uri == "mysql+pymysql://app_user:p%40ss%3Aword%2F123@db.internal:3307/waresoft_prod?charset=utf8mb4"
+    assert uri == "mysql+pymysql://app_user:p%40ss%3Aword%2F123@db.internal:3307/waresot_prod?charset=utf8mb4"
     assert ProductionConfig.SQLALCHEMY_DATABASE_URI.startswith("mysql+pymysql://")
     assert ProductionConfig.SQLALCHEMY_ENGINE_OPTIONS["pool_pre_ping"] is True
 

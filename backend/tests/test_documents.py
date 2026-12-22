@@ -4,7 +4,7 @@ import io
 
 
 def test_document_upload_security_download_and_delete(client, auth_factory):
-    _, pm_headers = auth_factory("pm@waresoft.dev", "project_manager")
+    _, pm_headers = auth_factory("pm@waresot.dev", "project_manager")
     _, c1_headers = auth_factory("c1@acme.io", "client")
     _, c2_headers = auth_factory("c2@other.io", "client")
 
@@ -39,7 +39,7 @@ def test_document_upload_security_download_and_delete(client, auth_factory):
     # Valid PDF upload succeeds
     valid_pdf = client.post(
         f"/api/v1/requirements/{rfp_code}/documents",
-        data={"file": (io.BytesIO(b"%PDF-1.7\n%WareSoft test spec\n"), "../../spec_v1.pdf")},
+        data={"file": (io.BytesIO(b"%PDF-1.7\n%WareSot test spec\n"), "../../spec_v1.pdf")},
         content_type="multipart/form-data",
         headers=c1_headers,
     )

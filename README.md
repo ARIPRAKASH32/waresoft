@@ -1,8 +1,8 @@
-# WareSoft (DevNexus)
+# WareSot (DevNexus)
 
 **Software Delivery Operating System** — Unified Enterprise Services & Lifecycle Management Platform
 
-WareSoft consolidates 25 backend delivery modules and 8 frontend workspaces (`app.py` + `backend/`) using Flask, SQLAlchemy, Flask-Migrate, MySQL 8.0 (primary), and isolated SQLite (local dev & Pytest).
+WareSot consolidates 25 backend delivery modules and 8 frontend workspaces (`app.py` + `backend/`) using Flask, SQLAlchemy, Flask-Migrate, MySQL 8.0 (primary), and isolated SQLite (local dev & Pytest).
 
 ## 8 Unified Frontend Workspaces
 1. **Public Showcase (`/`)** — Hero with Three.js topology fabric, hairline stat strip, interactive 4-phase lifecycle switcher, and architecture brief form.
