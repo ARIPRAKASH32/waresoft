@@ -37,7 +37,6 @@ flask --app backend/run.py seed-rbac
 # Start unified web + API server
 python app.py
 ```
-
 ## Docker Production Deployment (App + MySQL 8.0)
 ```bash
 docker compose -f backend/docker-compose.yml up --build
